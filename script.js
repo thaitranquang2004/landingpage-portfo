@@ -36,8 +36,8 @@ const lightboxNext = document.getElementById('lightboxNext');
 let lightboxIndex = 0;
 let lightboxItems = [];
 
-function isVideoItem(item) {
-    return item.classList.contains('video-item');
+function isIframeItem(item) {
+    return item.classList.contains('video-item') || item.classList.contains('article-item');
 }
 
 function getCarouselItems(item) {
@@ -46,8 +46,12 @@ function getCarouselItems(item) {
 }
 
 function openLightbox(item) {
-    lightboxItems = getCarouselItems(item);
+    // Skip iframe-based items (videos/articles) — they handle their own playback
+    if (isIframeItem(item)) return;
+    const track = item.closest('.carousel-track');
+    lightboxItems = [...track.querySelectorAll('.carousel-item:not(.video-item):not(.article-item)')];
     lightboxIndex = lightboxItems.indexOf(item);
+    if (lightboxIndex < 0) return;
     showLightboxItem();
     lightbox.classList.add('active');
     document.body.style.overflow = 'hidden';
@@ -55,30 +59,16 @@ function openLightbox(item) {
 
 function showLightboxItem() {
     const item = lightboxItems[lightboxIndex];
-    if (isVideoItem(item)) {
-        const video = item.querySelector('video');
-        lightboxImg.style.display = 'none';
-        lightboxVideo.style.display = 'block';
-        lightboxVideo.src = video.src;
-        lightboxVideo.currentTime = 0;
-        lightboxVideo.play().catch(() => {});
-    } else {
-        const img = item.querySelector('img');
-        lightboxVideo.pause();
-        lightboxVideo.style.display = 'none';
-        lightboxImg.style.display = 'block';
-        lightboxImg.src = img.src;
-        lightboxImg.alt = img.alt;
-    }
+    const img = item.querySelector('img');
+    if (!img) return;
+    lightboxImg.style.display = 'block';
+    lightboxImg.src = img.src;
+    lightboxImg.alt = img.alt;
 }
 
 function closeLightbox() {
     lightbox.classList.remove('active');
     document.body.style.overflow = '';
-    lightboxVideo.pause();
-    lightboxVideo.src = '';
-    lightboxVideo.style.display = 'none';
-    lightboxImg.style.display = 'block';
 }
 
 function prevLightboxItem() {

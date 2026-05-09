@@ -667,6 +667,13 @@ button {
   aspect-ratio: 9/16;
 }
 
+.carousel-item.video-item iframe {
+  width: 100%;
+  height: 100%;
+  border: none;
+  border-radius: 6px;
+}
+
 .carousel-item.article-item {
   width: 520px;
   height: auto;
@@ -760,6 +767,17 @@ button {
 
 .carousel-item:hover .video-play-overlay svg {
   transform: scale(1.15);
+}
+
+/* Disable overlays on iframe-based items */
+.carousel-item.video-item::before,
+.carousel-item.video-item::after,
+.carousel-item.article-item::before {
+  display: none;
+}
+
+.carousel-item.video-item:hover iframe {
+  transform: none;
 }
 
 /* Carousel Navigation Arrows */
