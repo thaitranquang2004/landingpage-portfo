@@ -20,9 +20,92 @@ function animateRing() {
 animateRing();
 
 // Hover effect on interactive elements
-document.querySelectorAll('a, button, .gallery-item').forEach(el => {
+document.querySelectorAll('a, button, .carousel-item').forEach(el => {
     el.addEventListener('mouseenter', () => ring.classList.add('hover'));
     el.addEventListener('mouseleave', () => ring.classList.remove('hover'));
+});
+
+// ========== LIGHTBOX (defined first so carousel can use it) ==========
+const lightbox = document.getElementById('lightbox');
+const lightboxImg = document.getElementById('lightboxImg');
+const lightboxVideo = document.getElementById('lightboxVideo');
+const lightboxClose = document.getElementById('lightboxClose');
+const lightboxPrev = document.getElementById('lightboxPrev');
+const lightboxNext = document.getElementById('lightboxNext');
+
+let lightboxIndex = 0;
+let lightboxItems = [];
+
+function isVideoItem(item) {
+    return item.classList.contains('video-item');
+}
+
+function getCarouselItems(item) {
+    const track = item.closest('.carousel-track');
+    return [...track.querySelectorAll('.carousel-item')];
+}
+
+function openLightbox(item) {
+    lightboxItems = getCarouselItems(item);
+    lightboxIndex = lightboxItems.indexOf(item);
+    showLightboxItem();
+    lightbox.classList.add('active');
+    document.body.style.overflow = 'hidden';
+}
+
+function showLightboxItem() {
+    const item = lightboxItems[lightboxIndex];
+    if (isVideoItem(item)) {
+        const video = item.querySelector('video');
+        lightboxImg.style.display = 'none';
+        lightboxVideo.style.display = 'block';
+        lightboxVideo.src = video.src;
+        lightboxVideo.currentTime = 0;
+        lightboxVideo.play().catch(() => {});
+    } else {
+        const img = item.querySelector('img');
+        lightboxVideo.pause();
+        lightboxVideo.style.display = 'none';
+        lightboxImg.style.display = 'block';
+        lightboxImg.src = img.src;
+        lightboxImg.alt = img.alt;
+    }
+}
+
+function closeLightbox() {
+    lightbox.classList.remove('active');
+    document.body.style.overflow = '';
+    lightboxVideo.pause();
+    lightboxVideo.src = '';
+    lightboxVideo.style.display = 'none';
+    lightboxImg.style.display = 'block';
+}
+
+function prevLightboxItem() {
+    lightboxIndex = (lightboxIndex - 1 + lightboxItems.length) % lightboxItems.length;
+    showLightboxItem();
+}
+
+function nextLightboxItem() {
+    lightboxIndex = (lightboxIndex + 1) % lightboxItems.length;
+    showLightboxItem();
+}
+
+lightboxClose.addEventListener('click', closeLightbox);
+lightboxPrev.addEventListener('click', prevLightboxItem);
+lightboxNext.addEventListener('click', nextLightboxItem);
+
+lightbox.addEventListener('click', (e) => {
+    if (e.target === lightbox || e.target === lightbox.querySelector('.lightbox-content')) {
+        closeLightbox();
+    }
+});
+
+document.addEventListener('keydown', (e) => {
+    if (!lightbox.classList.contains('active')) return;
+    if (e.key === 'Escape') closeLightbox();
+    if (e.key === 'ArrowLeft') prevLightboxItem();
+    if (e.key === 'ArrowRight') nextLightboxItem();
 });
 
 // ========== NAVIGATION ==========
@@ -40,7 +123,6 @@ navToggle.addEventListener('click', () => {
     document.body.style.overflow = mobileMenu.classList.contains('active') ? 'hidden' : '';
 });
 
-// Close mobile menu on link click
 document.querySelectorAll('.mobile-link').forEach(link => {
     link.addEventListener('click', () => {
         navToggle.classList.remove('active');
@@ -92,132 +174,93 @@ document.querySelectorAll('[data-animate]:not(.hero-content [data-animate])').fo
     observer.observe(el);
 });
 
-// ========== GALLERY FILTER ==========
-const filterBtns = document.querySelectorAll('.filter-btn');
-const galleryItems = [...document.querySelectorAll('.gallery-item')];
-const portfolioRevealBtn = document.getElementById('portfolioRevealBtn');
-const initialVisibleGalleryCount = 9;
-let activeGalleryFilter = 'all';
-let isGalleryExpanded = false;
+// ========== CAROUSEL SYSTEM ==========
+document.querySelectorAll('.carousel-wrapper').forEach(wrapper => {
+    const track = wrapper.querySelector('.carousel-track');
+    const prevBtn = wrapper.querySelector('.carousel-prev');
+    const nextBtn = wrapper.querySelector('.carousel-next');
+    const progressBar = wrapper.querySelector('.carousel-progress-bar');
+    const items = [...track.querySelectorAll('.carousel-item')];
+    if (!items.length) return;
 
-function updateGalleryVisibility() {
-    let visibleCount = 0;
-    let hasHiddenMatches = false;
+    const scrollAmount = items[0].offsetWidth + 16;
 
-    galleryItems.forEach((item) => {
-        const matchesFilter =
-            activeGalleryFilter === 'all' || item.dataset.category === activeGalleryFilter;
-        const shouldShow =
-            matchesFilter && (isGalleryExpanded || visibleCount < initialVisibleGalleryCount);
+    prevBtn.addEventListener('click', () => {
+        track.scrollBy({ left: -scrollAmount * 2, behavior: 'smooth' });
+    });
+    nextBtn.addEventListener('click', () => {
+        track.scrollBy({ left: scrollAmount * 2, behavior: 'smooth' });
+    });
 
-        if (matchesFilter && !isGalleryExpanded && visibleCount >= initialVisibleGalleryCount) {
-            hasHiddenMatches = true;
-        }
-
-        if (shouldShow) {
-            item.classList.remove('hidden');
-            item.style.animation = `fadeInUp 0.5s ${visibleCount * 0.03}s both`;
-            visibleCount += 1;
+    function updateProgress() {
+        const maxScroll = track.scrollWidth - track.clientWidth;
+        if (maxScroll <= 0) {
+            progressBar.style.width = '100%';
             return;
         }
-
-        item.classList.add('hidden');
-        item.style.animation = '';
-    });
-
-    if (!portfolioRevealBtn) return;
-
-    portfolioRevealBtn.classList.toggle('hidden', isGalleryExpanded || !hasHiddenMatches);
-    portfolioRevealBtn.setAttribute('aria-expanded', String(isGalleryExpanded));
-}
-
-filterBtns.forEach(btn => {
-    btn.addEventListener('click', () => {
-        filterBtns.forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-
-        activeGalleryFilter = btn.dataset.filter;
-        updateGalleryVisibility();
-    });
-});
-
-if (portfolioRevealBtn) {
-    portfolioRevealBtn.addEventListener('click', () => {
-        isGalleryExpanded = true;
-        updateGalleryVisibility();
-    });
-}
-
-updateGalleryVisibility();
-
-// ========== LIGHTBOX ==========
-const lightbox = document.getElementById('lightbox');
-const lightboxImg = document.getElementById('lightboxImg');
-const lightboxClose = document.getElementById('lightboxClose');
-const lightboxPrev = document.getElementById('lightboxPrev');
-const lightboxNext = document.getElementById('lightboxNext');
-let lightboxIndex = 0;
-let visibleItems = [];
-
-function getVisibleItems() {
-    return [...document.querySelectorAll('.gallery-item:not(.hidden)')];
-}
-
-function openLightbox(index) {
-    visibleItems = getVisibleItems();
-    lightboxIndex = index;
-    const img = visibleItems[lightboxIndex].querySelector('img');
-    lightboxImg.src = img.src;
-    lightboxImg.alt = img.alt;
-    lightbox.classList.add('active');
-    document.body.style.overflow = 'hidden';
-}
-
-function closeLightbox() {
-    lightbox.classList.remove('active');
-    document.body.style.overflow = '';
-}
-
-function prevImage() {
-    visibleItems = getVisibleItems();
-    lightboxIndex = (lightboxIndex - 1 + visibleItems.length) % visibleItems.length;
-    const img = visibleItems[lightboxIndex].querySelector('img');
-    lightboxImg.src = img.src;
-    lightboxImg.alt = img.alt;
-}
-
-function nextImage() {
-    visibleItems = getVisibleItems();
-    lightboxIndex = (lightboxIndex + 1) % visibleItems.length;
-    const img = visibleItems[lightboxIndex].querySelector('img');
-    lightboxImg.src = img.src;
-    lightboxImg.alt = img.alt;
-}
-
-galleryItems.forEach((item, i) => {
-    item.addEventListener('click', () => {
-        const vis = getVisibleItems();
-        const idx = vis.indexOf(item);
-        openLightbox(idx >= 0 ? idx : 0);
-    });
-});
-
-lightboxClose.addEventListener('click', closeLightbox);
-lightboxPrev.addEventListener('click', prevImage);
-lightboxNext.addEventListener('click', nextImage);
-
-lightbox.addEventListener('click', (e) => {
-    if (e.target === lightbox || e.target === lightbox.querySelector('.lightbox-content')) {
-        closeLightbox();
+        const progress = (track.scrollLeft / maxScroll) * 100;
+        progressBar.style.width = `${Math.min(100, Math.max(0, progress))}%`;
     }
-});
+    track.addEventListener('scroll', updateProgress);
+    updateProgress();
 
-// Keyboard navigation
-document.addEventListener('keydown', (e) => {
-    if (!lightbox.classList.contains('active')) return;
-    if (e.key === 'Escape') closeLightbox();
-    if (e.key === 'ArrowLeft') prevImage();
-    if (e.key === 'ArrowRight') nextImage();
+    // Mouse drag — only activate dragging after movement threshold
+    let isDown = false;
+    let startX = 0;
+    let scrollLeftStart = 0;
+    let didDrag = false;
+
+    track.addEventListener('mousedown', (e) => {
+        // Ignore if clicking on nav buttons
+        if (e.target.closest('.carousel-nav')) return;
+        isDown = true;
+        didDrag = false;
+        startX = e.pageX;
+        scrollLeftStart = track.scrollLeft;
+        // Don't add 'dragging' class yet — wait for actual movement
+    });
+
+    document.addEventListener('mouseup', () => {
+        if (!isDown) return;
+        isDown = false;
+        track.classList.remove('dragging');
+        track.style.scrollBehavior = '';
+        track.style.scrollSnapType = '';
+    });
+
+    track.addEventListener('mouseleave', () => {
+        if (!isDown) return;
+        isDown = false;
+        track.classList.remove('dragging');
+        track.style.scrollBehavior = '';
+        track.style.scrollSnapType = '';
+    });
+
+    track.addEventListener('mousemove', (e) => {
+        if (!isDown) return;
+        const dx = e.pageX - startX;
+        if (Math.abs(dx) > 5) {
+            didDrag = true;
+            track.classList.add('dragging');
+            track.style.scrollBehavior = 'auto';
+            track.style.scrollSnapType = 'none';
+        }
+        if (didDrag) {
+            e.preventDefault();
+            track.scrollLeft = scrollLeftStart - dx * 1.2;
+        }
+    });
+
+    // Click on items — open lightbox only if not a drag
+    items.forEach(item => {
+        item.addEventListener('click', () => {
+            if (didDrag) {
+                didDrag = false;
+                return; // was a drag, don't open
+            }
+            openLightbox(item);
+        });
+    });
 });
 
 // ========== SMOOTH ANCHOR SCROLLING ==========
