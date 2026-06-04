@@ -167,6 +167,8 @@ document.querySelectorAll('[data-animate]:not(.hero-content [data-animate])').fo
 // ========== CAROUSEL SYSTEM ==========
 document.querySelectorAll('.carousel-wrapper').forEach(wrapper => {
     const track = wrapper.querySelector('.carousel-track');
+    if (!track) return;
+    if (track.classList.contains('static-grid')) return;
     const prevBtn = wrapper.querySelector('.carousel-prev');
     const nextBtn = wrapper.querySelector('.carousel-next');
     const progressBar = wrapper.querySelector('.carousel-progress-bar');
@@ -185,13 +187,22 @@ document.querySelectorAll('.carousel-wrapper').forEach(wrapper => {
     function updateProgress() {
         const maxScroll = track.scrollWidth - track.clientWidth;
         if (maxScroll <= 0) {
-            progressBar.style.width = '100%';
+            if (progressBar) progressBar.parentElement.style.display = 'none';
+            if (prevBtn) prevBtn.style.display = 'none';
+            if (nextBtn) nextBtn.style.display = 'none';
+            track.style.justifyContent = 'center';
             return;
+        } else {
+            if (progressBar) progressBar.parentElement.style.display = '';
+            if (prevBtn) prevBtn.style.display = '';
+            if (nextBtn) nextBtn.style.display = '';
+            track.style.justifyContent = '';
         }
         const progress = (track.scrollLeft / maxScroll) * 100;
-        progressBar.style.width = `${Math.min(100, Math.max(0, progress))}%`;
+        if (progressBar) progressBar.style.width = `${Math.min(100, Math.max(0, progress))}%`;
     }
     track.addEventListener('scroll', updateProgress);
+    window.addEventListener('resize', updateProgress);
     updateProgress();
 
     // Mouse drag — only activate dragging after movement threshold
