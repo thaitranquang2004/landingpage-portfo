@@ -651,11 +651,29 @@ button {
 }
 
 .carousel-track.static-grid {
-  justify-content: center;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1.5rem;
   overflow-x: visible;
   scroll-snap-type: none;
   cursor: default;
-  flex-wrap: wrap;
+}
+
+.carousel-track.static-grid .carousel-item {
+  width: 100%;
+}
+
+.carousel-track.mv-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(480px, 1fr));
+  gap: 1.5rem;
+  overflow-x: visible;
+  scroll-snap-type: none;
+  cursor: default;
+}
+
+.carousel-track.mv-grid .carousel-item {
+  width: 100%;
 }
 
 .carousel-item {
@@ -874,6 +892,14 @@ button {
   .carousel-item.article-item {
     width: 420px;
   }
+  .carousel-track.static-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.2rem;
+  }
+  .carousel-track.mv-grid {
+    grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+    gap: 1.2rem;
+  }
   .carousel-nav {
     opacity: 1;
     width: 38px;
@@ -905,6 +931,14 @@ button {
   }
   .carousel-item.article-item iframe {
     min-height: 580px;
+  }
+  .carousel-track.static-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.8rem;
+  }
+  .carousel-track.mv-grid {
+    grid-template-columns: 1fr;
+    gap: 0.8rem;
   }
   .category-header {
     gap: 0.8rem;

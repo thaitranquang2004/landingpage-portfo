@@ -168,7 +168,7 @@ document.querySelectorAll('[data-animate]:not(.hero-content [data-animate])').fo
 document.querySelectorAll('.carousel-wrapper').forEach(wrapper => {
     const track = wrapper.querySelector('.carousel-track');
     if (!track) return;
-    if (track.classList.contains('static-grid')) return;
+    if (track.classList.contains('static-grid') || track.classList.contains('mv-grid')) return;
     const prevBtn = wrapper.querySelector('.carousel-prev');
     const nextBtn = wrapper.querySelector('.carousel-next');
     const progressBar = wrapper.querySelector('.carousel-progress-bar');
