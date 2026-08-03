@@ -734,6 +734,22 @@ button {
   border-radius: 8px;
 }
 
+.carousel-item.article-reel-item {
+  width: 476px;
+  aspect-ratio: 1 / 1;
+  align-self: flex-start;
+  display: flex;
+  background: linear-gradient(145deg, #202020 0%, #111 100%);
+  box-shadow: 0 18px 45px rgba(0, 0, 0, 0.22);
+}
+
+.carousel-item.article-reel-item iframe {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  border-radius: 8px;
+}
+
 .carousel-item img,
 .carousel-item video {
   width: 100%;
@@ -892,6 +908,9 @@ button {
   .carousel-item.article-item {
     width: 420px;
   }
+  .carousel-item.article-reel-item {
+    width: 420px;
+  }
   .carousel-track.static-grid {
     grid-template-columns: repeat(2, 1fr);
     gap: 1.2rem;
@@ -931,6 +950,13 @@ button {
   }
   .carousel-item.article-item iframe {
     min-height: 580px;
+  }
+  .carousel-item.article-reel-item {
+    width: 320px;
+  }
+  .carousel-item.article-reel-item iframe {
+    height: 100%;
+    min-height: 0;
   }
   .carousel-track.static-grid {
     grid-template-columns: repeat(2, 1fr);
