@@ -36,8 +36,8 @@ const lightboxNext = document.getElementById('lightboxNext');
 let lightboxIndex = 0;
 let lightboxItems = [];
 
-function isIframeItem(item) {
-    return item.classList.contains('video-item') || item.classList.contains('article-item');
+function isNonLightboxItem(item) {
+    return item.classList.contains('video-item') || item.classList.contains('article-item') || item.classList.contains('web-item');
 }
 
 function getCarouselItems(item) {
@@ -46,10 +46,10 @@ function getCarouselItems(item) {
 }
 
 function openLightbox(item) {
-    // Skip iframe-based items (videos/articles) — they handle their own playback
-    if (isIframeItem(item)) return;
+    // Skip embedded or linked portfolio items; they handle their own interaction.
+    if (isNonLightboxItem(item)) return;
     const track = item.closest('.carousel-track');
-    lightboxItems = [...track.querySelectorAll('.carousel-item:not(.video-item):not(.article-item)')];
+    lightboxItems = [...track.querySelectorAll('.carousel-item:not(.video-item):not(.article-item):not(.web-item)')];
     lightboxIndex = lightboxItems.indexOf(item);
     if (lightboxIndex < 0) return;
     showLightboxItem();
@@ -168,7 +168,7 @@ document.querySelectorAll('[data-animate]:not(.hero-content [data-animate])').fo
 document.querySelectorAll('.carousel-wrapper').forEach(wrapper => {
     const track = wrapper.querySelector('.carousel-track');
     if (!track) return;
-    if (track.classList.contains('static-grid') || track.classList.contains('mv-grid')) return;
+    if (track.classList.contains('static-grid') || track.classList.contains('mv-grid') || track.classList.contains('web-grid')) return;
     const prevBtn = wrapper.querySelector('.carousel-prev');
     const nextBtn = wrapper.querySelector('.carousel-next');
     const progressBar = wrapper.querySelector('.carousel-progress-bar');
