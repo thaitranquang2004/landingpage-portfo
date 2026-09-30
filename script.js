@@ -121,6 +121,197 @@ document.querySelectorAll('.mobile-link').forEach(link => {
     });
 });
 
+// ========== ACTIVE NAVIGATION ON SCROLL (SCROLLSPY) ==========
+const spySections = [
+    { id: 'portfolio', el: document.getElementById('portfolio') },
+    { id: 'about', el: document.getElementById('about') },
+    { id: 'contact', el: document.getElementById('contact') }
+];
+
+const desktopNavLinks = document.querySelectorAll('.nav-link');
+const mobileNavLinks = document.querySelectorAll('.mobile-link');
+
+function updateActiveNav() {
+    const scrollY = window.scrollY;
+    const isAtBottom = (window.innerHeight + scrollY) >= (document.documentElement.scrollHeight - 60);
+
+    let activeId = '';
+
+    if (isAtBottom) {
+        activeId = 'contact';
+    } else {
+        spySections.forEach(({ id, el }) => {
+            if (!el) return;
+            const sectionTop = el.offsetTop - 200;
+            if (scrollY >= sectionTop) {
+                activeId = id;
+            }
+        });
+    }
+
+    desktopNavLinks.forEach(link => {
+        const target = link.getAttribute('href');
+        link.classList.toggle('active', target === `#${activeId}`);
+    });
+
+    mobileNavLinks.forEach(link => {
+        const target = link.getAttribute('href');
+        link.classList.toggle('active', target === `#${activeId}`);
+    });
+}
+
+window.addEventListener('scroll', updateActiveNav, { passive: true });
+window.addEventListener('resize', updateActiveNav, { passive: true });
+updateActiveNav();
+
+// ========== BACK TO TOP BUTTON ==========
+const backToTopBtn = document.getElementById('backToTop');
+if (backToTopBtn) {
+    window.addEventListener('scroll', () => {
+        backToTopBtn.classList.toggle('visible', window.scrollY > 400);
+    }, { passive: true });
+
+    backToTopBtn.addEventListener('click', () => {
+        window.scrollTo({
+            top: 0,
+            behavior: 'smooth'
+        });
+    });
+}
+
+// ========== BACKGROUND MUSIC SYSTEM ==========
+const bgMusic = document.getElementById('bgMusic');
+const musicToggle = document.getElementById('musicToggle');
+const TARGET_MUSIC_VOLUME = 0.35;
+let musicFadeInterval = null;
+let userMutedManually = false;
+
+function setMusicButtonState(isPlaying) {
+    if (musicToggle) {
+        musicToggle.classList.toggle('playing', isPlaying);
+        musicToggle.setAttribute('aria-pressed', isPlaying ? 'true' : 'false');
+    }
+}
+
+function fadeMusicIn(duration = 1800) {
+    if (!bgMusic) return;
+    clearInterval(musicFadeInterval);
+    bgMusic.volume = 0;
+    const playPromise = bgMusic.play();
+    if (playPromise !== undefined) {
+        playPromise.then(() => {
+            setMusicButtonState(true);
+            const stepTime = 50;
+            const stepCount = duration / stepTime;
+            const volumeStep = TARGET_MUSIC_VOLUME / stepCount;
+
+            musicFadeInterval = setInterval(() => {
+                if (bgMusic.volume + volumeStep < TARGET_MUSIC_VOLUME) {
+                    bgMusic.volume += volumeStep;
+                } else {
+                    bgMusic.volume = TARGET_MUSIC_VOLUME;
+                    clearInterval(musicFadeInterval);
+                }
+            }, stepTime);
+        }).catch(() => {
+            setMusicButtonState(false);
+        });
+    }
+}
+
+function fadeMusicOut(duration = 1000, onComplete = null) {
+    if (!bgMusic || bgMusic.paused) {
+        setMusicButtonState(false);
+        if (onComplete) onComplete();
+        return;
+    }
+    clearInterval(musicFadeInterval);
+    const stepTime = 50;
+    const stepCount = duration / stepTime;
+    const volumeStep = bgMusic.volume / stepCount;
+
+    musicFadeInterval = setInterval(() => {
+        if (bgMusic.volume - volumeStep > 0.01) {
+            bgMusic.volume -= volumeStep;
+        } else {
+            bgMusic.volume = 0;
+            bgMusic.pause();
+            clearInterval(musicFadeInterval);
+            setMusicButtonState(false);
+            if (onComplete) onComplete();
+        }
+    }, stepTime);
+}
+
+if (musicToggle) {
+    musicToggle.addEventListener('click', () => {
+        if (bgMusic.paused) {
+            userMutedManually = false;
+            fadeMusicIn(1200);
+        } else {
+            userMutedManually = true;
+            fadeMusicOut(800);
+        }
+    });
+}
+
+// Initial playback attempt on load
+window.addEventListener('load', () => {
+    fadeMusicIn(2000);
+});
+
+// Autoplay policy fallback: start on first user interaction
+const handleFirstAudioGesture = () => {
+    if (bgMusic && bgMusic.paused && !userMutedManually) {
+        fadeMusicIn(1800);
+    }
+    ['click', 'scroll', 'touchstart', 'keydown'].forEach(evt => {
+        window.removeEventListener(evt, handleFirstAudioGesture);
+    });
+};
+
+['click', 'scroll', 'touchstart', 'keydown'].forEach(evt => {
+    window.addEventListener(evt, handleFirstAudioGesture, { passive: true, once: true });
+});
+
+// Auto-pause background music when any video is played
+// 1. YouTube iframes postMessage listener
+document.querySelectorAll('iframe[src*="youtube.com"]').forEach(iframe => {
+    let src = iframe.getAttribute('src');
+    if (src && !src.includes('enablejsapi=1')) {
+        iframe.src = src + (src.includes('?') ? '&' : '?') + 'enablejsapi=1';
+    }
+});
+
+window.addEventListener('message', (e) => {
+    try {
+        const data = typeof e.data === 'string' ? JSON.parse(e.data) : e.data;
+        if (data && (data.event === 'onStateChange' && (data.info === 1 || data.info === 3))) {
+            fadeMusicOut(800);
+        }
+    } catch (err) {}
+});
+
+// 2. Click or focus on any video / iframe container
+let isHoveringVideoContainer = false;
+document.querySelectorAll('.video-item, .mv-item, .video-frame, .article-item, iframe').forEach(container => {
+    container.addEventListener('mouseenter', () => { isHoveringVideoContainer = true; });
+    container.addEventListener('mouseleave', () => { isHoveringVideoContainer = false; });
+});
+
+window.addEventListener('blur', () => {
+    if (isHoveringVideoContainer || (document.activeElement && document.activeElement.tagName === 'IFRAME')) {
+        fadeMusicOut(800);
+    }
+});
+
+// 3. HTML5 video elements
+document.querySelectorAll('video').forEach(video => {
+    video.addEventListener('play', () => {
+        fadeMusicOut(800);
+    });
+});
+
 // ========== HERO SLIDESHOW ==========
 const slides = document.querySelectorAll('.hero-slide');
 const counter = document.getElementById('slideCounter');
@@ -284,3 +475,179 @@ window.addEventListener('scroll', () => {
         quoteBg.style.transform = `translateY(${rect.top * speed}px)`;
     }
 });
+
+// ========== MULTI-LANGUAGE SYSTEM (VI / EN) ==========
+const translations = {
+    vi: {
+        page_title: "THAITRAN | Nhiếp Ảnh & Nghệ Thuật Ánh Sáng",
+        nav_portfolio: "Portfolio",
+        nav_about: "Về tôi",
+        nav_contact: "Liên hệ",
+        hero_tagline: "Ống Kính & Ánh Sáng",
+        hero_title_1: "Nơi những nhịp đập",
+        hero_title_2: "<em>thoáng qua</em> của thời gian",
+        hero_title_3: "trở nên <em>bất tử</em>",
+        hero_cta: "Khám phá tác phẩm",
+        hero_scroll: "Cuộn xuống",
+        strip_portrait: "Chân Dung",
+        strip_couple: "Cặp Đôi",
+        strip_cultural: "Văn Hóa",
+        strip_lifestyle: "Đời Sống",
+        strip_cinematic: "Điện Ảnh",
+        portfolio_label: "Tác Phẩm Chọn Lọc",
+        portfolio_title: "Portfolio",
+        cat_images_title: "Hình ảnh",
+        cat_images_desc: "Những khoảnh khắc tôi đã chụp",
+        cat_images_count: "76 tác phẩm",
+        cat_graphics_title: "Thiết kế đồ họa",
+        cat_graphics_desc: "Những ấn phẩm thiết kế tôi đã thực hiện",
+        cat_graphics_count: "8 tác phẩm",
+        cat_reels_title: "Reels / Tiktok / Youtube Shorts",
+        cat_reels_desc: "Các video dọc hoàn chỉnh tôi đã sản xuất",
+        cat_reels_count: "8 tác phẩm",
+        cat_hooks_title: "Hooks",
+        cat_hooks_desc: "Các video hook ngắn thu hút người xem",
+        cat_hooks_count: "4 tác phẩm",
+        cat_horizontal_title: "Video ngang",
+        cat_horizontal_desc: "Các video ngang & cinematic tôi đã sản xuất",
+        cat_horizontal_count: "2 tác phẩm",
+        cat_posts_title: "Bài viết",
+        cat_posts_desc: "Các bài viết tôi đã biên soạn, chụp ảnh & đăng tải",
+        cat_posts_count: "4 tác phẩm",
+        cat_websites_title: "Trang web",
+        cat_websites_desc: "Những trải nghiệm web tôi có thể thiết kế & lập trình",
+        cat_websites_count: "2 tác phẩm",
+        web_label: "Website",
+        web_ngan_title: "Tốt nghiệp của Ngân",
+        web_ngan_desc: "Landing page tốt nghiệp của bạn tôi",
+        web_ts_title: "TS Art Interior",
+        web_ts_desc: "Thiết kế nội thất cao cấp & kiến trúc đương đại.",
+        web_open: "Mở trang",
+        quote_text: "\"Mỗi bức ảnh là một câu chuyện<br />đang chờ được rung cảm.\"",
+        about_label: "Về tôi",
+        about_title: "Người Phía Sau<br />Ống Kính",
+        about_desc_1: "Tôi là một nhiếp ảnh gia người Việt, luôn tin rằng mỗi khoảnh khắc đều mang một cảm xúc đáng được gìn giữ. Ống kính của tôi hướng về sự đan xen giữa ánh sáng và bóng tối, sự gần gũi thầm lặng của các cặp đôi, nét đẹp văn hóa Việt Nam và vẻ đẹp mộc mạc của đời thường.",
+        about_desc_2: "Từ những bức ảnh chân dung điện ảnh ngập tràn ánh hoàng hôn đến những bộ ảnh văn hóa truyền thống nơi đền chùa cổ kính, tôi tạo nên những câu chuyện thị giác vượt thời gian. Mỗi khung hình là sự giao thoa giữa khoảnh khắc thoáng qua và sự vĩnh cửu của hình ảnh.",
+        stat_sessions: "Buổi chụp",
+        stat_styles: "Phong cách",
+        stat_passion: "Đam mê",
+        video_label: "Video Nổi Bật",
+        video_title: "Xem Câu Chuyện",
+        contact_label: "Liên Hệ",
+        contact_title: "Cùng Nhau<br /><em>Sáng Tạo</em>",
+        contact_desc: "Sẵn sàng lưu giữ câu chuyện của bạn? Dù là bộ ảnh đôi, chân dung cá nhân, trang phục văn hóa hay bất cứ ý tưởng độc đáo nào — tôi luôn sẵn lòng lắng nghe bạn.",
+        footer_copy: "&copy; 2024 THAITHAI Photography. Bản quyền được bảo lưu.",
+        footer_quote: "\"Ống kính và ánh sáng: nơi nhịp đập thoáng qua của thời gian trở nên bất tử.\""
+    },
+    en: {
+        page_title: "THAITRAN | Lens & Light Photography",
+        nav_portfolio: "Portfolio",
+        nav_about: "About",
+        nav_contact: "Contact",
+        hero_tagline: "Lens & Light",
+        hero_title_1: "Where the fleeting",
+        hero_title_2: "<em>heartbeat</em> of time",
+        hero_title_3: "is made <em>immortal</em>",
+        hero_cta: "Explore Works",
+        hero_scroll: "Scroll",
+        strip_portrait: "Portrait",
+        strip_couple: "Couple",
+        strip_cultural: "Cultural",
+        strip_lifestyle: "Lifestyle",
+        strip_cinematic: "Cinematic",
+        portfolio_label: "Selected Works",
+        portfolio_title: "Portfolio",
+        cat_images_title: "Images",
+        cat_images_desc: "Photos I've captured",
+        cat_images_count: "76 works",
+        cat_graphics_title: "Graphics",
+        cat_graphics_desc: "Graphic designs I've created",
+        cat_graphics_count: "8 works",
+        cat_reels_title: "Reels / Tiktok / Youtube Shorts",
+        cat_reels_desc: "Complete videos I've produced",
+        cat_reels_count: "8 works",
+        cat_hooks_title: "Hooks",
+        cat_hooks_desc: "Short hook videos to capture attention",
+        cat_hooks_count: "4 works",
+        cat_horizontal_title: "Horizontal Videos",
+        cat_horizontal_desc: "Landscape & cinematic videos I've produced",
+        cat_horizontal_count: "2 works",
+        cat_posts_title: "Posts",
+        cat_posts_desc: "Posts I've written, shot & published",
+        cat_posts_count: "4 works",
+        cat_websites_title: "Websites",
+        cat_websites_desc: "Web experiences I can design & code",
+        cat_websites_count: "2 works",
+        web_label: "Website",
+        web_ngan_title: "Ngan's Graduation",
+        web_ngan_desc: "Graduation landing page for my friend",
+        web_ts_title: "TS Art Interior",
+        web_ts_desc: "High-end interior design & contemporary architecture.",
+        web_open: "Open site",
+        quote_text: "\"Every photograph is a story<br />waiting to be felt.\"",
+        about_label: "About Me",
+        about_title: "The Eye Behind<br />the Lens",
+        about_desc_1: "I'm a Vietnamese photographer who believes every moment carries an emotion worth preserving. My lens is drawn to the interplay of light and shadow, the quiet intimacy of couples, the rich tapestry of Vietnamese culture, and the raw beauty of everyday life.",
+        about_desc_2: "From cinematic portraits bathed in golden hour to traditional cultural sessions at ancient temples, I craft visual stories that transcend time. Each frame is a collaboration between the fleeting moment and the eternal image.",
+        stat_sessions: "Sessions",
+        stat_styles: "Styles",
+        stat_passion: "Passion",
+        video_label: "Featured Video",
+        video_title: "Watch The Story",
+        contact_label: "Get in Touch",
+        contact_title: "Let's Create<br /><em>Together</em>",
+        contact_desc: "Ready to capture your story? Whether it's a couple session, portrait, cultural shoot, or something entirely unique — I'd love to hear from you.",
+        footer_copy: "&copy; 2024 THAITHAI Photography. All rights reserved.",
+        footer_quote: "\"Lens and light: where the fleeting heartbeat of time is made immortal.\""
+    }
+};
+
+function setLanguage(lang) {
+    if (!translations[lang]) return;
+
+    // Update document title & lang attribute
+    if (translations[lang].page_title) {
+        document.title = translations[lang].page_title;
+    }
+    document.documentElement.lang = lang;
+
+    // Update all elements with data-i18n
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (translations[lang] && translations[lang][key] !== undefined) {
+            el.innerHTML = translations[lang][key];
+        }
+    });
+
+    // Update active class on all language buttons
+    document.querySelectorAll('.lang-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.lang === lang);
+    });
+
+    // Save to localStorage
+    try {
+        localStorage.setItem('site_lang', lang);
+    } catch (e) {
+        // Local storage might be unavailable or disabled
+    }
+}
+
+// Attach event listeners to language switcher buttons
+document.querySelectorAll('.lang-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+        const selectedLang = btn.dataset.lang;
+        if (selectedLang) {
+            setLanguage(selectedLang);
+        }
+    });
+});
+
+// Initialize language from localStorage or default to Vietnamese ('vi')
+const savedLang = (() => {
+    try {
+        return localStorage.getItem('site_lang') || 'vi';
+    } catch (e) {
+        return 'vi';
+    }
+})();
+setLanguage(savedLang);
