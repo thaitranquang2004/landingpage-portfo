@@ -790,7 +790,7 @@ button {
 
 .carousel-track.web-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(280px, 1fr));
+  grid-template-columns: repeat(3, minmax(280px, 1fr));
   gap: 1.5rem;
   overflow-x: visible;
   scroll-snap-type: none;
