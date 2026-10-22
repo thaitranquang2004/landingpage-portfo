@@ -479,7 +479,7 @@ window.addEventListener('scroll', () => {
 // ========== MULTI-LANGUAGE SYSTEM (VI / EN) ==========
 const translations = {
     vi: {
-        page_title: "THAITRAN | Nhiếp Ảnh & Nghệ Thuật Ánh Sáng",
+        page_title: "THAITHAI | Nhiếp Ảnh & Nghệ Thuật Ánh Sáng",
         nav_portfolio: "Portfolio",
         nav_about: "Về tôi",
         nav_contact: "Liên hệ",
@@ -542,7 +542,7 @@ const translations = {
         footer_quote: "\"Ống kính và ánh sáng: nơi nhịp đập thoáng qua của thời gian trở nên bất tử.\""
     },
     en: {
-        page_title: "THAITRAN | Lens & Light Photography",
+        page_title: "THAITHAI | Lens & Light Photography",
         nav_portfolio: "Portfolio",
         nav_about: "About",
         nav_contact: "Contact",
