@@ -210,13 +210,18 @@ function setMusicButtonState(isPlaying) {
     }
 }
 
+// Counts start/stop requests, so a stop made while play() is still pending wins
+let musicRequest = 0;
+
 function fadeMusicIn(duration = 1800) {
     if (!bgMusic) return;
+    const request = ++musicRequest;
     clearInterval(musicFadeInterval);
     bgMusic.volume = 0;
     const playPromise = bgMusic.play();
     if (playPromise !== undefined) {
         playPromise.then(() => {
+            if (request !== musicRequest) return;
             setMusicButtonState(true);
             const stepTime = 50;
             const stepCount = duration / stepTime;
@@ -237,6 +242,7 @@ function fadeMusicIn(duration = 1800) {
 }
 
 function fadeMusicOut(duration = 1000, onComplete = null) {
+    musicRequest++;
     if (!bgMusic || bgMusic.paused) {
         setMusicButtonState(false);
         if (onComplete) onComplete();
@@ -273,13 +279,15 @@ if (musicToggle) {
 }
 
 // Initial playback attempt on load
+const povOpen = () => Boolean(document.querySelector('.pov-item iframe'));
+
 window.addEventListener('load', () => {
-    fadeMusicIn(2000);
+    if (!povOpen()) fadeMusicIn(2000);
 });
 
 // Autoplay policy fallback: start on first user interaction
 const handleFirstAudioGesture = () => {
-    if (bgMusic && bgMusic.paused && !userMutedManually) {
+    if (bgMusic && bgMusic.paused && !userMutedManually && !povOpen()) {
         fadeMusicIn(1800);
     }
     ['click', 'scroll', 'touchstart', 'keydown'].forEach(evt => {
@@ -419,6 +427,63 @@ const observer = new IntersectionObserver((entries) => {
 
 document.querySelectorAll('[data-animate]:not(.hero-content [data-animate])').forEach(el => {
     observer.observe(el);
+});
+
+// ========== FACEBOOK POSTS ==========
+// Facebook lays a post out at the width in its URL; ask for its narrowest one on phones
+if (window.matchMedia('(max-width: 600px)').matches) {
+    document.querySelectorAll('.article-frame iframe').forEach(frame => {
+        frame.src = frame.src.replace('width=500', 'width=350');
+    });
+}
+
+// ========== POV VIDEOS ==========
+// The YouTube player loads only when a cover is pressed; one video plays at a time
+document.querySelectorAll('.pov-item').forEach(item => {
+    item.querySelector('.pov-play').addEventListener('click', () => {
+        document.querySelectorAll('.pov-item iframe').forEach(frame => frame.remove());
+        fadeMusicOut(800);
+        const frame = document.createElement('iframe');
+        frame.src = `https://www.youtube.com/embed/${item.dataset.video}?autoplay=1&playsinline=1&rel=0&enablejsapi=1`;
+        frame.title = item.querySelector('.pov-play').getAttribute('aria-label');
+        frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+        frame.referrerPolicy = 'strict-origin-when-cross-origin';
+        item.append(frame);
+        frame.focus();
+    });
+});
+
+// ========== WEBSITE PREVIEWS ==========
+// Step through each site's screens on hover or focus; on touch, while the card is in view
+document.querySelectorAll('.web-item').forEach(card => {
+    const strip = card.querySelector('.web-strip');
+    const frames = Number(strip?.dataset.frames) || 1;
+    if (frames < 2) return;
+    let frame = 0;
+    let timer = null;
+
+    const show = n => {
+        frame = n % frames;
+        strip.style.transform = `translateY(${-100 * frame / frames}%)`;
+    };
+    const play = () => {
+        if (timer) return;
+        timer = setInterval(() => show(frame + 1), 2000);
+    };
+    const stop = () => {
+        clearInterval(timer);
+        timer = null;
+        show(0);
+    };
+
+    if (window.matchMedia('(hover: hover)').matches) {
+        card.addEventListener('mouseenter', () => { show(1); play(); });
+        card.addEventListener('mouseleave', stop);
+        card.addEventListener('focus', () => { if (card.matches(':focus-visible')) { show(1); play(); } });
+        card.addEventListener('blur', stop);
+    } else if (!reducedMotion) {
+        new IntersectionObserver(([entry]) => entry.isIntersecting ? play() : stop(), { threshold: 0.8 }).observe(card);
+    }
 });
 
 // ========== CAROUSEL SYSTEM ==========
@@ -585,6 +650,10 @@ const translations = {
         web_haidang_title: "Tốt nghiệp của Hải Đăng",
         web_haidang_desc: "Landing page & thiệp mời tốt nghiệp ĐH Tôn Đức Thắng",
         web_open: "Mở trang",
+        pov_title: "POV: làm việc với tôi",
+        pov_desc: "Một buổi chụp nhìn từ phía sau máy ảnh: lúc tạo dáng, lúc bấm máy và tấm ảnh hoàn thiện.",
+        pov_play: "Phát video POV",
+        post_open: "Xem trên Facebook",
         tools_title: "Bộ công cụ",
         contact_label: "Sẵn Sàng Đồng Hành",
         contact_title: "Cùng làm nội dung<br />đáng xem",
@@ -648,6 +717,10 @@ const translations = {
         web_ngan_title: "Ngan's Graduation",
         web_ngan_desc: "Graduation landing page for my friend",
         web_open: "Open site",
+        pov_title: "POV: working with me",
+        pov_desc: "A shoot seen from behind the camera: the posing, the shutter, and the finished photo.",
+        pov_play: "Play POV video",
+        post_open: "View on Facebook",
         tools_title: "Toolkit",
         contact_label: "Open to Marketing Roles",
         contact_title: "Let's make content<br />worth watching",
