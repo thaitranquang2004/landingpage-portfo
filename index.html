@@ -3,12 +3,13 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta property="og:title" content="THAITHAI | Creative Marketing Portfolio" />
-    <meta property="og:description" content="Where brand stories are sculpted with feeling and built to resonate — creative marketing across visual storytelling, design, video, social content, and web." />
+    <meta property="og:title" content="THAITHAI | Sáng tạo nội dung &amp; Nhiếp ảnh" />
+    <meta name="description" content="Portfolio của Thái Thái: nhiếp ảnh, thiết kế, video ngắn, bài viết và landing page cho thương hiệu." />
+    <meta property="og:description" content="Portfolio của Thái Thái: nhiếp ảnh, thiết kế, video ngắn, bài viết và landing page cho thương hiệu." />
     <meta property="og:image" content="https://www.thaithai.blog/images/about/thaithai.png" />
     <meta property="og:image:width" content="1672" />
     <meta property="og:image:height" content="941" />
-    <title>THAITHAI | Creative Marketing Portfolio</title>
+    <title>THAITHAI | Sáng tạo nội dung &amp; Nhiếp ảnh</title>
     <link
       rel="icon"
       type="image/svg+xml"
@@ -20,6 +21,19 @@
       href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Inter:wght@300;400;500&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap"
       rel="stylesheet"
     />
+    <!-- Gentle motion when the device asks for it. ?motion=full overrides that on this browser, ?motion=auto undoes it. -->
+    <script>
+      (function () {
+        var choice = new URLSearchParams(location.search).get('motion');
+        try {
+          if (choice === 'full') localStorage.setItem('motion', 'full');
+          if (choice === 'auto') localStorage.removeItem('motion');
+          choice = localStorage.getItem('motion');
+        } catch (e) {}
+        var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches && choice !== 'full';
+        document.documentElement.classList.toggle('reduce-motion', reduce);
+      })();
+    </script>
     <link rel="stylesheet" href="style.css" />
     <!-- Vercel Web Analytics -->
     <script defer src="https://cdn.vercel-insights.com/v1/script.js"></script>
@@ -34,8 +48,8 @@
       <a href="#hero" class="nav-logo">THAITHAI</a>
       <div class="nav-right">
         <div class="nav-links">
-          <a href="#portfolio" class="nav-link" data-i18n="nav_portfolio">Portfolio</a>
-          <a href="#contact" class="nav-link" data-i18n="nav_contact">Contact</a>
+          <a href="#portfolio" class="nav-link" data-i18n="nav_portfolio">Tác phẩm</a>
+          <a href="#contact" class="nav-link" data-i18n="nav_contact">Liên hệ</a>
         </div>
         <div class="nav-actions">
           <div class="lang-switch" id="langSwitch" role="group" aria-label="Language selector">
@@ -59,8 +73,8 @@
         <span class="lang-divider">/</span>
         <button class="lang-btn" data-lang="en" type="button">English</button>
       </div>
-      <a href="#portfolio" class="mobile-link" data-i18n="nav_portfolio">Portfolio</a>
-      <a href="#contact" class="mobile-link" data-i18n="nav_contact">Contact</a>
+      <a href="#portfolio" class="mobile-link" data-i18n="nav_portfolio">Tác phẩm</a>
+      <a href="#contact" class="mobile-link" data-i18n="nav_contact">Liên hệ</a>
       <div class="mobile-social">
         <a
           href="https://www.instagram.com/watuwant113"
@@ -86,43 +100,76 @@
 
     <!-- Hero Section -->
     <section class="hero" id="hero">
+      <!-- Lens-aperture opening, once per session. Self-contained: if this script fails, no cover is ever added. -->
+      <script>
+        (function () {
+          var done;
+          window.heroIntro = new Promise(function (resolve) { done = resolve; });
+          try {
+            var replay = /[?&]motion=full/.test(location.search);
+            if (location.hash || (sessionStorage.getItem('intro_seen') && !replay)) return done();
+            sessionStorage.setItem('intro_seen', '1');
+          } catch (e) { return done(); }
+          var blades = '';
+          for (var i = 0; i < 8; i++) {
+            blades += '<g transform="rotate(' + i * 45 + ')"><path class="iris-blade" d="M0 0 L114.8 277.2 L-114.8 277.2 Z" /></g>';
+          }
+          var iris = document.createElement('div');
+          iris.className = 'iris';
+          iris.setAttribute('aria-hidden', 'true');
+          iris.innerHTML = '<svg viewBox="-50 -50 100 100" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="irisSteel" gradientUnits="userSpaceOnUse" x1="-22" y1="0" x2="22" y2="0"><stop offset="0" stop-color="#2a2622" /><stop offset="1" stop-color="#0e0d0c" /></linearGradient></defs><g class="iris-ring">' + blades + '</g></svg>';
+          document.body.appendChild(iris);
+          var events = ['pointerdown', 'wheel', 'touchmove', 'keydown'];
+          var finished = false;
+          function finish() {
+            if (finished) return;
+            finished = true;
+            events.forEach(function (n) { removeEventListener(n, finish); });
+            iris.classList.add('is-gone');
+            setTimeout(function () { iris.remove(); }, 250);
+            done();
+          }
+          function open() {
+            if (finished || iris.classList.contains('is-open')) return;
+            iris.classList.add('is-open');
+            setTimeout(done, 750);
+            setTimeout(finish, 1500);
+          }
+          events.forEach(function (n) { addEventListener(n, finish, { passive: true }); });
+          // Open once the first photo is ready, but never wait longer than 1.2s
+          window.heroIntroOpen = open;
+          setTimeout(open, 1200);
+        })();
+      </script>
       <div class="hero-bg">
-        <div
-          class="hero-slide active"
-          style="
-            background-image: url(&quot;images/photo-30.webp&quot;);
-          "
-        ></div>
-        <div
-          class="hero-slide"
-          style="
-            background-image: url(&quot;images/photo-53.webp&quot;);
-          "
-        ></div>
-        <div
-          class="hero-slide"
-          style="
-            background-image: url(&quot;images/photo-27.webp&quot;);
-          "
-        ></div>
-        <div
-          class="hero-slide"
-          style="
-            background-image: url(&quot;images/photo-44.webp&quot;);
-          "
-        ></div>
+        <picture class="hero-slide active" style="--pos: 50% 30%; --pos-portrait: 50% 30%">
+          <source media="(orientation: portrait)" srcset="images/photo-53.webp" />
+          <img src="images/photo-39.webp" alt="" decoding="async" fetchpriority="high" />
+        </picture>
+        <picture class="hero-slide" style="--pos: 50% 60%; --pos-portrait: 50% 35%">
+          <source media="(orientation: portrait)" data-srcset="images/photo-30.webp" />
+          <img src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" data-src="images/photo-34.webp" alt="" decoding="async" />
+        </picture>
+        <picture class="hero-slide" style="--pos: 50% 25%; --pos-portrait: 50% 30%">
+          <source media="(orientation: portrait)" data-srcset="images/photo-52.webp" />
+          <img src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" data-src="images/photo-27.webp" alt="" decoding="async" />
+        </picture>
+        <picture class="hero-slide" style="--pos: 50% 30%; --pos-portrait: 50% 50%">
+          <source media="(orientation: portrait)" data-srcset="images/photo-31.webp" />
+          <img src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" data-src="images/photo-44.webp" alt="" decoding="async" />
+        </picture>
       </div>
       <div class="hero-overlay"></div>
       <div class="hero-content">
-        <p class="hero-tagline" data-animate data-i18n="hero_tagline">Creative Marketing &amp; Visual Storytelling</p>
+        <p class="hero-tagline" data-animate data-i18n="hero_tagline">Sáng tạo nội dung &amp; Nhiếp ảnh</p>
         <h1 class="hero-title" data-animate>
-          <span class="hero-line" data-i18n="hero_title_1">Where brand stories</span>
-          <span class="hero-line" data-i18n="hero_title_2">are <em>sculpted</em> with feeling</span>
-          <span class="hero-line" data-i18n="hero_title_3">and built to <em>resonate</em></span>
+          <span class="hero-line" data-i18n="hero_title_1">Kể chuyện thương hiệu</span>
+          <span class="hero-line" data-i18n="hero_title_2">bằng hình ảnh chỉn chu</span>
+          <span class="hero-line" data-i18n="hero_title_3">và cảm xúc thật</span>
         </h1>
         <div class="hero-cta" data-animate>
           <a href="#portfolio" class="btn-explore">
-            <span data-i18n="hero_cta">Explore Portfolio</span>
+            <span data-i18n="hero_cta">Xem tác phẩm</span>
             <svg
               width="24"
               height="24"
@@ -136,12 +183,15 @@
           </a>
         </div>
       </div>
-      <div class="hero-scroll">
-        <div class="scroll-line"></div>
-        <span data-i18n="hero_scroll">Scroll</span>
-      </div>
-      <div class="hero-counter">
-        <span id="slideCounter">01</span> / <span>04</span>
+      <div class="hero-controls">
+        <button class="hero-pause" id="heroPause" type="button" data-i18n-label="hero_pause" aria-label="Dừng chuyển ảnh">
+          <svg class="icon-pause" width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="3" y="2" width="3" height="12" /><rect x="10" y="2" width="3" height="12" /></svg>
+          <svg class="icon-play" width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4 2l10 6-10 6z" /></svg>
+        </button>
+        <button class="hero-bar" type="button" data-i18n-label="hero_slide" data-label-n="1" aria-label="Xem ảnh 1"><span></span></button>
+        <button class="hero-bar" type="button" data-i18n-label="hero_slide" data-label-n="2" aria-label="Xem ảnh 2"><span></span></button>
+        <button class="hero-bar" type="button" data-i18n-label="hero_slide" data-label-n="3" aria-label="Xem ảnh 3"><span></span></button>
+        <button class="hero-bar" type="button" data-i18n-label="hero_slide" data-label-n="4" aria-label="Xem ảnh 4"><span></span></button>
       </div>
     </section>
 
@@ -149,87 +199,87 @@
     <section class="strip">
       <div class="strip-track">
         <div class="strip-items">
-          <span data-i18n="strip_portrait">Content Strategy</span>
+          <span data-i18n="strip_portrait">Ý tưởng &amp; Kịch bản</span>
           <span class="strip-dot"></span>
-          <span data-i18n="strip_couple">Visual Storytelling</span>
+          <span data-i18n="strip_couple">Video ngắn</span>
           <span class="strip-dot"></span>
-          <span data-i18n="strip_cultural">Brand Communication</span>
+          <span data-i18n="strip_cultural">Nhiếp ảnh</span>
           <span class="strip-dot"></span>
-          <span data-i18n="strip_lifestyle">Multi-Channel Production</span>
+          <span data-i18n="strip_lifestyle">Thiết kế</span>
           <span class="strip-dot"></span>
-          <span data-i18n="strip_cinematic">Digital Experience</span>
+          <span data-i18n="strip_cinematic">Landing Page</span>
           <span class="strip-dot"></span>
-          <span data-i18n="strip_portrait">Content Strategy</span>
+          <span data-i18n="strip_portrait">Ý tưởng &amp; Kịch bản</span>
           <span class="strip-dot"></span>
-          <span data-i18n="strip_couple">Visual Storytelling</span>
+          <span data-i18n="strip_couple">Video ngắn</span>
           <span class="strip-dot"></span>
-          <span data-i18n="strip_cultural">Brand Communication</span>
+          <span data-i18n="strip_cultural">Nhiếp ảnh</span>
           <span class="strip-dot"></span>
-          <span data-i18n="strip_lifestyle">Multi-Channel Production</span>
+          <span data-i18n="strip_lifestyle">Thiết kế</span>
           <span class="strip-dot"></span>
-          <span data-i18n="strip_cinematic">Digital Experience</span>
+          <span data-i18n="strip_cinematic">Landing Page</span>
           <span class="strip-dot"></span>
-          <span data-i18n="strip_portrait">Content Strategy</span>
+          <span data-i18n="strip_portrait">Ý tưởng &amp; Kịch bản</span>
           <span class="strip-dot"></span>
-          <span data-i18n="strip_couple">Visual Storytelling</span>
+          <span data-i18n="strip_couple">Video ngắn</span>
           <span class="strip-dot"></span>
-          <span data-i18n="strip_cultural">Brand Communication</span>
+          <span data-i18n="strip_cultural">Nhiếp ảnh</span>
           <span class="strip-dot"></span>
-          <span data-i18n="strip_lifestyle">Multi-Channel Production</span>
+          <span data-i18n="strip_lifestyle">Thiết kế</span>
           <span class="strip-dot"></span>
-          <span data-i18n="strip_cinematic">Digital Experience</span>
+          <span data-i18n="strip_cinematic">Landing Page</span>
           <span class="strip-dot"></span>
-          <span data-i18n="strip_portrait">Content Strategy</span>
+          <span data-i18n="strip_portrait">Ý tưởng &amp; Kịch bản</span>
           <span class="strip-dot"></span>
-          <span data-i18n="strip_couple">Visual Storytelling</span>
+          <span data-i18n="strip_couple">Video ngắn</span>
           <span class="strip-dot"></span>
-          <span data-i18n="strip_cultural">Brand Communication</span>
+          <span data-i18n="strip_cultural">Nhiếp ảnh</span>
           <span class="strip-dot"></span>
-          <span data-i18n="strip_lifestyle">Multi-Channel Production</span>
+          <span data-i18n="strip_lifestyle">Thiết kế</span>
           <span class="strip-dot"></span>
-          <span data-i18n="strip_cinematic">Digital Experience</span>
+          <span data-i18n="strip_cinematic">Landing Page</span>
           <span class="strip-dot"></span>
         </div>
         <div class="strip-items" aria-hidden="true">
-          <span data-i18n="strip_portrait">Content Strategy</span>
+          <span data-i18n="strip_portrait">Ý tưởng &amp; Kịch bản</span>
           <span class="strip-dot"></span>
-          <span data-i18n="strip_couple">Visual Storytelling</span>
+          <span data-i18n="strip_couple">Video ngắn</span>
           <span class="strip-dot"></span>
-          <span data-i18n="strip_cultural">Brand Communication</span>
+          <span data-i18n="strip_cultural">Nhiếp ảnh</span>
           <span class="strip-dot"></span>
-          <span data-i18n="strip_lifestyle">Multi-Channel Production</span>
+          <span data-i18n="strip_lifestyle">Thiết kế</span>
           <span class="strip-dot"></span>
-          <span data-i18n="strip_cinematic">Digital Experience</span>
+          <span data-i18n="strip_cinematic">Landing Page</span>
           <span class="strip-dot"></span>
-          <span data-i18n="strip_portrait">Content Strategy</span>
+          <span data-i18n="strip_portrait">Ý tưởng &amp; Kịch bản</span>
           <span class="strip-dot"></span>
-          <span data-i18n="strip_couple">Visual Storytelling</span>
+          <span data-i18n="strip_couple">Video ngắn</span>
           <span class="strip-dot"></span>
-          <span data-i18n="strip_cultural">Brand Communication</span>
+          <span data-i18n="strip_cultural">Nhiếp ảnh</span>
           <span class="strip-dot"></span>
-          <span data-i18n="strip_lifestyle">Multi-Channel Production</span>
+          <span data-i18n="strip_lifestyle">Thiết kế</span>
           <span class="strip-dot"></span>
-          <span data-i18n="strip_cinematic">Digital Experience</span>
+          <span data-i18n="strip_cinematic">Landing Page</span>
           <span class="strip-dot"></span>
-          <span data-i18n="strip_portrait">Content Strategy</span>
+          <span data-i18n="strip_portrait">Ý tưởng &amp; Kịch bản</span>
           <span class="strip-dot"></span>
-          <span data-i18n="strip_couple">Visual Storytelling</span>
+          <span data-i18n="strip_couple">Video ngắn</span>
           <span class="strip-dot"></span>
-          <span data-i18n="strip_cultural">Brand Communication</span>
+          <span data-i18n="strip_cultural">Nhiếp ảnh</span>
           <span class="strip-dot"></span>
-          <span data-i18n="strip_lifestyle">Multi-Channel Production</span>
+          <span data-i18n="strip_lifestyle">Thiết kế</span>
           <span class="strip-dot"></span>
-          <span data-i18n="strip_cinematic">Digital Experience</span>
+          <span data-i18n="strip_cinematic">Landing Page</span>
           <span class="strip-dot"></span>
-          <span data-i18n="strip_portrait">Content Strategy</span>
+          <span data-i18n="strip_portrait">Ý tưởng &amp; Kịch bản</span>
           <span class="strip-dot"></span>
-          <span data-i18n="strip_couple">Visual Storytelling</span>
+          <span data-i18n="strip_couple">Video ngắn</span>
           <span class="strip-dot"></span>
-          <span data-i18n="strip_cultural">Brand Communication</span>
+          <span data-i18n="strip_cultural">Nhiếp ảnh</span>
           <span class="strip-dot"></span>
-          <span data-i18n="strip_lifestyle">Multi-Channel Production</span>
+          <span data-i18n="strip_lifestyle">Thiết kế</span>
           <span class="strip-dot"></span>
-          <span data-i18n="strip_cinematic">Digital Experience</span>
+          <span data-i18n="strip_cinematic">Landing Page</span>
           <span class="strip-dot"></span>
         </div>
       </div>
@@ -238,78 +288,93 @@
     <!-- Portfolio Section -->
     <section class="portfolio" id="portfolio">
       <div class="section-header">
-        <span class="section-label" data-animate data-i18n="portfolio_label">Selected Campaigns &amp; Works</span>
-        <h2 class="section-title" data-animate data-i18n="portfolio_title">Portfolio</h2>
+        <h2 class="section-title" data-animate data-i18n="portfolio_title">Tác phẩm</h2>
       </div>
 
       <!-- ===== IMAGES CATEGORY ===== -->
-      <div class="portfolio-category" data-animate>
+      <div class="portfolio-category" id="photos" data-animate>
         <div class="category-header">
           <div class="category-icon">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
           </div>
           <div class="category-info">
-            <h3 class="category-title" data-i18n="cat_images_title">Brand &amp; Editorial Photography</h3>
-            <p class="category-desc" data-i18n="cat_images_desc">Light, mood, and visual frames crafted to give brands an unmistakable voice</p>
+            <h3 class="category-title" data-i18n="photos_title">Ảnh tôi chụp</h3>
+            <p class="category-desc" data-i18n="photos_desc">Ánh sáng thật, người thật, khoảnh khắc thật</p>
           </div>
-          <span class="category-count" data-i18n="cat_images_count">53 works</span>
+          <span class="category-count" data-i18n="cat_images_count">69 ảnh</span>
         </div>
         <div class="carousel-wrapper">
           <button class="carousel-nav carousel-prev" aria-label="Previous"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg></button>
-          <div class="carousel-track">
-            <div class="carousel-item"><img src="images/photo-30.webp" alt="Photography" loading="lazy" decoding="async"/></div>
-            <div class="carousel-item"><img src="images/photo-39.webp" alt="Photography" loading="lazy" decoding="async"/></div>
-            <div class="carousel-item"><img src="images/photo-27.webp" alt="Photography" loading="lazy" decoding="async"/></div>
-            <div class="carousel-item"><img src="images/photo-01.webp" alt="Photography" loading="lazy" decoding="async"/></div>
-            <div class="carousel-item"><img src="images/photo-53.webp" alt="Photography" loading="lazy" decoding="async"/></div>
-            <div class="carousel-item"><img src="images/photo-05.webp" alt="Photography" loading="lazy" decoding="async"/></div>
-            <div class="carousel-item"><img src="images/photo-38.webp" alt="Photography" loading="lazy" decoding="async"/></div>
-            <div class="carousel-item"><img src="images/photo-44.webp" alt="Photography" loading="lazy" decoding="async"/></div>
-            <div class="carousel-item"><img src="images/photo-25.webp" alt="Photography" loading="lazy" decoding="async"/></div>
-            <div class="carousel-item"><img src="images/photo-31.webp" alt="Photography" loading="lazy" decoding="async"/></div>
-            <div class="carousel-item"><img src="images/photo-41.webp" alt="Photography" loading="lazy" decoding="async"/></div>
-            <div class="carousel-item"><img src="images/photo-10.webp" alt="Photography" loading="lazy" decoding="async"/></div>
-            <div class="carousel-item"><img src="images/photo-33.webp" alt="Photography" loading="lazy" decoding="async"/></div>
-            <div class="carousel-item"><img src="images/photo-11.webp" alt="Photography" loading="lazy" decoding="async"/></div>
-            <div class="carousel-item"><img src="images/photo-42.webp" alt="Photography" loading="lazy" decoding="async"/></div>
-            <div class="carousel-item"><img src="images/photo-52.webp" alt="Photography" loading="lazy" decoding="async"/></div>
-            <div class="carousel-item"><img src="images/photo-45.webp" alt="Photography" loading="lazy" decoding="async"/></div>
-            <div class="carousel-item"><img src="images/photo-32.webp" alt="Photography" loading="lazy" decoding="async"/></div>
-            <div class="carousel-item"><img src="images/photo-14.webp" alt="Photography" loading="lazy" decoding="async"/></div>
-            <div class="carousel-item"><img src="images/photo-46.webp" alt="Photography" loading="lazy" decoding="async"/></div>
-            <div class="carousel-item"><img src="images/photo-08.webp" alt="Photography" loading="lazy" decoding="async"/></div>
-            <div class="carousel-item"><img src="images/photo-47.webp" alt="Photography" loading="lazy" decoding="async"/></div>
-            <div class="carousel-item"><img src="images/photo-21.webp" alt="Photography" loading="lazy" decoding="async"/></div>
-            <div class="carousel-item"><img src="images/photo-34.webp" alt="Photography" loading="lazy" decoding="async"/></div>
-            <div class="carousel-item"><img src="images/photo-28.webp" alt="Photography" loading="lazy" decoding="async"/></div>
-            <div class="carousel-item"><img src="images/photo-51.webp" alt="Photography" loading="lazy" decoding="async"/></div>
-            <div class="carousel-item"><img src="images/photo-13.webp" alt="Photography" loading="lazy" decoding="async"/></div>
-            <div class="carousel-item"><img src="images/photo-23.webp" alt="Photography" loading="lazy" decoding="async"/></div>
-            <div class="carousel-item"><img src="images/photo-48.webp" alt="Photography" loading="lazy" decoding="async"/></div>
-            <div class="carousel-item"><img src="images/photo-35.webp" alt="Photography" loading="lazy" decoding="async"/></div>
-            <div class="carousel-item"><img src="images/photo-16.webp" alt="Photography" loading="lazy" decoding="async"/></div>
-            <div class="carousel-item"><img src="images/photo-43.webp" alt="Photography" loading="lazy" decoding="async"/></div>
-            <div class="carousel-item"><img src="images/photo-49.webp" alt="Photography" loading="lazy" decoding="async"/></div>
-            <div class="carousel-item"><img src="images/photo-03.webp" alt="Photography" loading="lazy" decoding="async"/></div>
-            <div class="carousel-item"><img src="images/photo-07.webp" alt="Photography" loading="lazy" decoding="async"/></div>
-            <div class="carousel-item"><img src="images/photo-26.webp" alt="Photography" loading="lazy" decoding="async"/></div>
-            <div class="carousel-item"><img src="images/photo-40.webp" alt="Photography" loading="lazy" decoding="async"/></div>
-            <div class="carousel-item"><img src="images/photo-37.webp" alt="Photography" loading="lazy" decoding="async"/></div>
-            <div class="carousel-item"><img src="images/photo-15.webp" alt="Photography" loading="lazy" decoding="async"/></div>
-            <div class="carousel-item"><img src="images/photo-06.webp" alt="Photography" loading="lazy" decoding="async"/></div>
-            <div class="carousel-item"><img src="images/photo-04.webp" alt="Photography" loading="lazy" decoding="async"/></div>
-            <div class="carousel-item"><img src="images/photo-50.webp" alt="Photography" loading="lazy" decoding="async"/></div>
-            <div class="carousel-item"><img src="images/photo-17.webp" alt="Photography" loading="lazy" decoding="async"/></div>
-            <div class="carousel-item"><img src="images/photo-20.webp" alt="Photography" loading="lazy" decoding="async"/></div>
-            <div class="carousel-item"><img src="images/photo-19.webp" alt="Photography" loading="lazy" decoding="async"/></div>
-            <div class="carousel-item"><img src="images/photo-09.webp" alt="Photography" loading="lazy" decoding="async"/></div>
-            <div class="carousel-item"><img src="images/photo-22.webp" alt="Photography" loading="lazy" decoding="async"/></div>
-            <div class="carousel-item"><img src="images/photo-12.webp" alt="Photography" loading="lazy" decoding="async"/></div>
-            <div class="carousel-item"><img src="images/photo-24.webp" alt="Photography" loading="lazy" decoding="async"/></div>
-            <div class="carousel-item"><img src="images/photo-02.webp" alt="Photography" loading="lazy" decoding="async"/></div>
-            <div class="carousel-item"><img src="images/photo-36.webp" alt="Photography" loading="lazy" decoding="async"/></div>
-            <div class="carousel-item"><img src="images/photo-18.webp" alt="Photography" loading="lazy" decoding="async"/></div>
-            <div class="carousel-item"><img src="images/photo-29.webp" alt="Photography" loading="lazy" decoding="async"/></div>
+          <div class="carousel-track photo-track">
+            <div class="carousel-item"><img src="images/photo-30.webp" width="1066" height="1600" alt="Ảnh do Thái Thái chụp" loading="lazy" decoding="async"/></div>
+            <div class="carousel-item"><img src="images/photo-39.webp" width="1600" height="1066" alt="Ảnh do Thái Thái chụp" loading="lazy" decoding="async"/></div>
+            <div class="carousel-item"><img src="images/photo-60.webp" width="1600" height="1065" alt="Ảnh tốt nghiệp do Thái Thái chụp" loading="lazy" decoding="async"/></div>
+            <div class="carousel-item"><img src="images/photo-27.webp" width="1600" height="1066" alt="Ảnh do Thái Thái chụp" loading="lazy" decoding="async"/></div>
+            <div class="carousel-item"><img src="images/photo-01.webp" width="1067" height="1600" alt="Ảnh do Thái Thái chụp" loading="lazy" decoding="async"/></div>
+            <div class="carousel-item"><img src="images/photo-53.webp" width="1066" height="1600" alt="Ảnh do Thái Thái chụp" loading="lazy" decoding="async"/></div>
+            <div class="carousel-item"><img src="images/photo-54.webp" width="1066" height="1600" alt="Ảnh tốt nghiệp do Thái Thái chụp" loading="lazy" decoding="async"/></div>
+            <div class="carousel-item"><img src="images/photo-05.webp" width="1600" height="1067" alt="Ảnh do Thái Thái chụp" loading="lazy" decoding="async"/></div>
+            <div class="carousel-item"><img src="images/photo-38.webp" width="1071" height="1600" alt="Ảnh do Thái Thái chụp" loading="lazy" decoding="async"/></div>
+            <div class="carousel-item"><img src="images/photo-44.webp" width="1600" height="1066" alt="Ảnh do Thái Thái chụp" loading="lazy" decoding="async"/></div>
+            <div class="carousel-item"><img src="images/photo-68.webp" width="1066" height="1600" alt="Ảnh tốt nghiệp do Thái Thái chụp" loading="lazy" decoding="async"/></div>
+            <div class="carousel-item"><img src="images/photo-25.webp" width="1067" height="1600" alt="Ảnh do Thái Thái chụp" loading="lazy" decoding="async"/></div>
+            <div class="carousel-item"><img src="images/photo-31.webp" width="1066" height="1600" alt="Ảnh do Thái Thái chụp" loading="lazy" decoding="async"/></div>
+            <div class="carousel-item"><img src="images/photo-41.webp" width="1600" height="1066" alt="Ảnh do Thái Thái chụp" loading="lazy" decoding="async"/></div>
+            <div class="carousel-item"><img src="images/photo-58.webp" width="1600" height="1066" alt="Ảnh tốt nghiệp do Thái Thái chụp" loading="lazy" decoding="async"/></div>
+            <div class="carousel-item"><img src="images/photo-10.webp" width="1067" height="1600" alt="Ảnh do Thái Thái chụp" loading="lazy" decoding="async"/></div>
+            <div class="carousel-item"><img src="images/photo-33.webp" width="1071" height="1600" alt="Ảnh do Thái Thái chụp" loading="lazy" decoding="async"/></div>
+            <div class="carousel-item"><img src="images/photo-11.webp" width="1067" height="1600" alt="Ảnh do Thái Thái chụp" loading="lazy" decoding="async"/></div>
+            <div class="carousel-item"><img src="images/photo-55.webp" width="1066" height="1600" alt="Ảnh tốt nghiệp do Thái Thái chụp" loading="lazy" decoding="async"/></div>
+            <div class="carousel-item"><img src="images/photo-42.webp" width="1600" height="1066" alt="Ảnh do Thái Thái chụp" loading="lazy" decoding="async"/></div>
+            <div class="carousel-item"><img src="images/photo-52.webp" width="1066" height="1600" alt="Ảnh do Thái Thái chụp" loading="lazy" decoding="async"/></div>
+            <div class="carousel-item"><img src="images/photo-45.webp" width="1600" height="1066" alt="Ảnh do Thái Thái chụp" loading="lazy" decoding="async"/></div>
+            <div class="carousel-item"><img src="images/photo-65.webp" width="1066" height="1600" alt="Ảnh tốt nghiệp do Thái Thái chụp" loading="lazy" decoding="async"/></div>
+            <div class="carousel-item"><img src="images/photo-32.webp" width="1066" height="1600" alt="Ảnh do Thái Thái chụp" loading="lazy" decoding="async"/></div>
+            <div class="carousel-item"><img src="images/photo-14.webp" width="1067" height="1600" alt="Ảnh do Thái Thái chụp" loading="lazy" decoding="async"/></div>
+            <div class="carousel-item"><img src="images/photo-46.webp" width="1600" height="1066" alt="Ảnh do Thái Thái chụp" loading="lazy" decoding="async"/></div>
+            <div class="carousel-item"><img src="images/photo-62.webp" width="1600" height="1066" alt="Ảnh tốt nghiệp do Thái Thái chụp" loading="lazy" decoding="async"/></div>
+            <div class="carousel-item"><img src="images/photo-08.webp" width="1067" height="1600" alt="Ảnh do Thái Thái chụp" loading="lazy" decoding="async"/></div>
+            <div class="carousel-item"><img src="images/photo-47.webp" width="1600" height="1066" alt="Ảnh do Thái Thái chụp" loading="lazy" decoding="async"/></div>
+            <div class="carousel-item"><img src="images/photo-21.webp" width="1067" height="1600" alt="Ảnh do Thái Thái chụp" loading="lazy" decoding="async"/></div>
+            <div class="carousel-item"><img src="images/photo-57.webp" width="1066" height="1600" alt="Ảnh tốt nghiệp do Thái Thái chụp" loading="lazy" decoding="async"/></div>
+            <div class="carousel-item"><img src="images/photo-34.webp" width="1600" height="1066" alt="Ảnh do Thái Thái chụp" loading="lazy" decoding="async"/></div>
+            <div class="carousel-item"><img src="images/photo-28.webp" width="1600" height="1066" alt="Ảnh do Thái Thái chụp" loading="lazy" decoding="async"/></div>
+            <div class="carousel-item"><img src="images/photo-51.webp" width="1600" height="1066" alt="Ảnh do Thái Thái chụp" loading="lazy" decoding="async"/></div>
+            <div class="carousel-item"><img src="images/photo-69.webp" width="1066" height="1600" alt="Ảnh tốt nghiệp do Thái Thái chụp" loading="lazy" decoding="async"/></div>
+            <div class="carousel-item"><img src="images/photo-13.webp" width="1067" height="1600" alt="Ảnh do Thái Thái chụp" loading="lazy" decoding="async"/></div>
+            <div class="carousel-item"><img src="images/photo-23.webp" width="1067" height="1600" alt="Ảnh do Thái Thái chụp" loading="lazy" decoding="async"/></div>
+            <div class="carousel-item"><img src="images/photo-48.webp" width="1600" height="1066" alt="Ảnh do Thái Thái chụp" loading="lazy" decoding="async"/></div>
+            <div class="carousel-item"><img src="images/photo-59.webp" width="1600" height="1066" alt="Ảnh tốt nghiệp do Thái Thái chụp" loading="lazy" decoding="async"/></div>
+            <div class="carousel-item"><img src="images/photo-35.webp" width="1600" height="1066" alt="Ảnh do Thái Thái chụp" loading="lazy" decoding="async"/></div>
+            <div class="carousel-item"><img src="images/photo-16.webp" width="1067" height="1600" alt="Ảnh do Thái Thái chụp" loading="lazy" decoding="async"/></div>
+            <div class="carousel-item"><img src="images/photo-43.webp" width="1600" height="1066" alt="Ảnh do Thái Thái chụp" loading="lazy" decoding="async"/></div>
+            <div class="carousel-item"><img src="images/photo-61.webp" width="1066" height="1600" alt="Ảnh tốt nghiệp do Thái Thái chụp" loading="lazy" decoding="async"/></div>
+            <div class="carousel-item"><img src="images/photo-49.webp" width="1600" height="1066" alt="Ảnh do Thái Thái chụp" loading="lazy" decoding="async"/></div>
+            <div class="carousel-item"><img src="images/photo-03.webp" width="1067" height="1600" alt="Ảnh do Thái Thái chụp" loading="lazy" decoding="async"/></div>
+            <div class="carousel-item"><img src="images/photo-07.webp" width="1067" height="1600" alt="Ảnh do Thái Thái chụp" loading="lazy" decoding="async"/></div>
+            <div class="carousel-item"><img src="images/photo-64.webp" width="1066" height="1600" alt="Ảnh tốt nghiệp do Thái Thái chụp" loading="lazy" decoding="async"/></div>
+            <div class="carousel-item"><img src="images/photo-26.webp" width="1067" height="1600" alt="Ảnh do Thái Thái chụp" loading="lazy" decoding="async"/></div>
+            <div class="carousel-item"><img src="images/photo-40.webp" width="1600" height="1066" alt="Ảnh do Thái Thái chụp" loading="lazy" decoding="async"/></div>
+            <div class="carousel-item"><img src="images/photo-37.webp" width="1070" height="1600" alt="Ảnh do Thái Thái chụp" loading="lazy" decoding="async"/></div>
+            <div class="carousel-item"><img src="images/photo-66.webp" width="1066" height="1600" alt="Ảnh tốt nghiệp do Thái Thái chụp" loading="lazy" decoding="async"/></div>
+            <div class="carousel-item"><img src="images/photo-15.webp" width="1067" height="1600" alt="Ảnh do Thái Thái chụp" loading="lazy" decoding="async"/></div>
+            <div class="carousel-item"><img src="images/photo-06.webp" width="1067" height="1600" alt="Ảnh do Thái Thái chụp" loading="lazy" decoding="async"/></div>
+            <div class="carousel-item"><img src="images/photo-04.webp" width="1067" height="1600" alt="Ảnh do Thái Thái chụp" loading="lazy" decoding="async"/></div>
+            <div class="carousel-item"><img src="images/photo-63.webp" width="1066" height="1600" alt="Ảnh tốt nghiệp do Thái Thái chụp" loading="lazy" decoding="async"/></div>
+            <div class="carousel-item"><img src="images/photo-50.webp" width="1600" height="1066" alt="Ảnh do Thái Thái chụp" loading="lazy" decoding="async"/></div>
+            <div class="carousel-item"><img src="images/photo-17.webp" width="1600" height="1067" alt="Ảnh do Thái Thái chụp" loading="lazy" decoding="async"/></div>
+            <div class="carousel-item"><img src="images/photo-20.webp" width="1600" height="1066" alt="Ảnh do Thái Thái chụp" loading="lazy" decoding="async"/></div>
+            <div class="carousel-item"><img src="images/photo-67.webp" width="1066" height="1600" alt="Ảnh tốt nghiệp do Thái Thái chụp" loading="lazy" decoding="async"/></div>
+            <div class="carousel-item"><img src="images/photo-19.webp" width="1600" height="1200" alt="Ảnh do Thái Thái chụp" loading="lazy" decoding="async"/></div>
+            <div class="carousel-item"><img src="images/photo-09.webp" width="1600" height="1067" alt="Ảnh do Thái Thái chụp" loading="lazy" decoding="async"/></div>
+            <div class="carousel-item"><img src="images/photo-22.webp" width="1067" height="1600" alt="Ảnh do Thái Thái chụp" loading="lazy" decoding="async"/></div>
+            <div class="carousel-item"><img src="images/photo-56.webp" width="1066" height="1600" alt="Ảnh tốt nghiệp do Thái Thái chụp" loading="lazy" decoding="async"/></div>
+            <div class="carousel-item"><img src="images/photo-12.webp" width="1600" height="1066" alt="Ảnh do Thái Thái chụp" loading="lazy" decoding="async"/></div>
+            <div class="carousel-item"><img src="images/photo-24.webp" width="1067" height="1600" alt="Ảnh do Thái Thái chụp" loading="lazy" decoding="async"/></div>
+            <div class="carousel-item"><img src="images/photo-02.webp" width="1600" height="1067" alt="Ảnh do Thái Thái chụp" loading="lazy" decoding="async"/></div>
+            <div class="carousel-item"><img src="images/photo-36.webp" width="1600" height="900" alt="Ảnh do Thái Thái chụp" loading="lazy" decoding="async"/></div>
+            <div class="carousel-item"><img src="images/photo-18.webp" width="1067" height="1600" alt="Ảnh do Thái Thái chụp" loading="lazy" decoding="async"/></div>
+            <div class="carousel-item"><img src="images/photo-29.webp" width="1439" height="984" alt="Ảnh do Thái Thái chụp" loading="lazy" decoding="async"/></div>
           </div>
           <button class="carousel-nav carousel-next" aria-label="Next"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></button>
           <div class="carousel-progress"><div class="carousel-progress-bar"></div></div>
@@ -323,10 +388,10 @@
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="M2 2l7.586 7.586"/><circle cx="11" cy="11" r="2"/></svg>
           </div>
           <div class="category-info">
-            <h3 class="category-title" data-i18n="cat_graphics_title">Brand &amp; Campaign Design</h3>
-            <p class="category-desc" data-i18n="cat_graphics_desc">Key visuals, posters, and graphic assets designed to stop the scroll</p>
+            <h3 class="category-title" data-i18n="cat_graphics_title">Thiết kế ấn phẩm truyền thông</h3>
+            <p class="category-desc" data-i18n="cat_graphics_desc">Key visual, poster và ấn phẩm sáng tạo định hình nhận diện thị giác</p>
           </div>
-          <span class="category-count" data-i18n="cat_graphics_count">8 works</span>
+          <span class="category-count" data-i18n="cat_graphics_count">7 tác phẩm</span>
         </div>
         <div class="carousel-wrapper">
           <button class="carousel-nav carousel-prev" aria-label="Previous"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg></button>
@@ -352,9 +417,9 @@
           </div>
           <div class="category-info">
             <h3 class="category-title" data-i18n="cat_reels_title">Reels / TikTok / YouTube Shorts</h3>
-            <p class="category-desc" data-i18n="cat_reels_desc">Rhythm-driven vertical videos crafted for attention, retention, and reach</p>
+            <p class="category-desc" data-i18n="cat_reels_desc">Video ngắn giàu nhịp điệu, tối ưu giữ chân và lan tỏa trên mạng xã hội</p>
           </div>
-          <span class="category-count" data-i18n="cat_reels_count">15 works</span>
+          <span class="category-count" data-i18n="cat_reels_count">15 tác phẩm</span>
         </div>
         <div class="carousel-wrapper">
           <button class="carousel-nav carousel-prev" aria-label="Previous"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg></button>
@@ -417,10 +482,10 @@
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2.5"/><polygon points="10 9 15 12 10 15 10 9"/></svg>
           </div>
           <div class="category-info">
-            <h3 class="category-title" data-i18n="cat_horizontal_title">Brand Films &amp; Cinematic Video</h3>
-            <p class="category-desc" data-i18n="cat_horizontal_desc">Widescreen visual stories built to deepen brand emotion and identity</p>
+            <h3 class="category-title" data-i18n="cat_horizontal_title">Video Thương Hiệu &amp; Điện Ảnh</h3>
+            <p class="category-desc" data-i18n="cat_horizontal_desc">Những thước phim chiều sâu nuôi dưỡng cảm xúc và bản sắc thương hiệu</p>
           </div>
-          <span class="category-count" data-i18n="cat_horizontal_count">2 works</span>
+          <span class="category-count" data-i18n="cat_horizontal_count">2 tác phẩm</span>
         </div>
         <div class="carousel-wrapper">
           <div class="carousel-track mv-grid">
@@ -441,10 +506,10 @@
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
           </div>
           <div class="category-info">
-            <h3 class="category-title" data-i18n="cat_posts_title">Social Content &amp; Copywriting</h3>
-            <p class="category-desc" data-i18n="cat_posts_desc">Words, visuals, and publishing crafted to spark genuine audience connection</p>
+            <h3 class="category-title" data-i18n="cat_posts_title">Nội dung &amp; Bài viết Social</h3>
+            <p class="category-desc" data-i18n="cat_posts_desc">Ngôn từ, hình ảnh và góc nhìn cộng hưởng để chạm đến đúng tệp khán giả</p>
           </div>
-          <span class="category-count" data-i18n="cat_posts_count">4 works</span>
+          <span class="category-count" data-i18n="cat_posts_count">4 tác phẩm</span>
         </div>
         <div class="carousel-wrapper">
           <button class="carousel-nav carousel-prev" aria-label="Previous"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg></button>
@@ -474,10 +539,10 @@
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
           </div>
           <div class="category-info">
-            <h3 class="category-title" data-i18n="cat_websites_title">Web &amp; Landing Page Experiences</h3>
-            <p class="category-desc" data-i18n="cat_websites_desc">Digital spaces where brand aesthetics meet conversion-minded storytelling</p>
+            <h3 class="category-title" data-i18n="cat_websites_title">Trải nghiệm Web &amp; Landing Page</h3>
+            <p class="category-desc" data-i18n="cat_websites_desc">Không gian số tinh tế nơi thẩm mỹ thương hiệu gặp gỡ trải nghiệm chuyển đổi</p>
           </div>
-          <span class="category-count" data-i18n="cat_websites_count">6 works</span>
+          <span class="category-count" data-i18n="cat_websites_count">6 tác phẩm</span>
         </div>
         <div class="carousel-wrapper">
           <button class="carousel-nav carousel-prev" aria-label="Previous"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg></button>
@@ -497,7 +562,7 @@
                 </div>
               </div>
               <span class="web-open">
-                <span data-i18n="web_open">Open site</span>
+                <span data-i18n="web_open">Mở trang</span>
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
               </span>
             </a>
@@ -516,7 +581,7 @@
                 </div>
               </div>
               <span class="web-open">
-                <span data-i18n="web_open">Open site</span>
+                <span data-i18n="web_open">Mở trang</span>
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
               </span>
             </a>
@@ -535,7 +600,7 @@
                 </div>
               </div>
               <span class="web-open">
-                <span data-i18n="web_open">Open site</span>
+                <span data-i18n="web_open">Mở trang</span>
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
               </span>
             </a>
@@ -554,7 +619,7 @@
                 </div>
               </div>
               <span class="web-open">
-                <span data-i18n="web_open">Open site</span>
+                <span data-i18n="web_open">Mở trang</span>
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
               </span>
             </a>
@@ -573,7 +638,7 @@
                 </div>
               </div>
               <span class="web-open">
-                <span data-i18n="web_open">Open site</span>
+                <span data-i18n="web_open">Mở trang</span>
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
               </span>
             </a>
@@ -592,7 +657,7 @@
                 </div>
               </div>
               <span class="web-open">
-                <span data-i18n="web_open">Open site</span>
+                <span data-i18n="web_open">Mở trang</span>
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
               </span>
             </a>
@@ -601,13 +666,62 @@
           <div class="carousel-progress"><div class="carousel-progress-bar"></div></div>
         </div>
       </div>
-
     </section>
+
     <!-- Tools Section -->
-    <section class="quote-section">
-      <div class="quote-content" data-animate>
-        <span class="section-label" data-i18n="tools_label">Creative &amp; Marketing Stack</span>
-        <h2 class="tools-title" data-i18n="tools_title">Tools Behind the Craft</h2>
+    <section class="tools" id="tools">
+      <h2 class="section-title" data-animate data-i18n="tools_title">Bộ công cụ</h2>
+      <div class="tools-group" data-animate>
+        <h3 class="tools-group-name" data-i18n="tools_ai">Trợ lý AI</h3>
+        <div class="tools-grid">
+          <div class="tool-card">
+            <svg class="tool-logo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+              <line x1="12" y1="2.5" x2="12" y2="8.2"/>
+              <line x1="12" y1="15.8" x2="12" y2="21.5"/>
+              <line x1="2.5" y1="12" x2="8.2" y2="12"/>
+              <line x1="15.8" y1="12" x2="21.5" y2="12"/>
+              <line x1="5.3" y1="5.3" x2="9.3" y2="9.3"/>
+              <line x1="14.7" y1="14.7" x2="18.7" y2="18.7"/>
+              <line x1="18.7" y1="5.3" x2="14.7" y2="9.3"/>
+              <line x1="9.3" y1="14.7" x2="5.3" y2="18.7"/>
+              <line x1="7.6" y1="3.6" x2="10.2" y2="8.7"/>
+              <line x1="13.8" y1="15.3" x2="16.4" y2="20.4"/>
+              <line x1="20.4" y1="7.6" x2="15.3" y2="10.2"/>
+              <line x1="8.7" y1="13.8" x2="3.6" y2="16.4"/>
+            </svg>
+            <span class="tool-name">Claude</span>
+          </div>
+          <div class="tool-card">
+            <svg class="tool-logo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M22.28 9.82a5.98 5.98 0 0 0-.52-4.91 6.05 6.05 0 0 0-6.51-2.9A6.07 6.07 0 0 0 4.98 4.18a5.98 5.98 0 0 0-4 2.9 6.05 6.05 0 0 0 .74 7.1 5.98 5.98 0 0 0 .51 4.91 6.05 6.05 0 0 0 6.51 2.9 5.98 5.98 0 0 0 4.5 2.01 6.06 6.06 0 0 0 5.77-4.2 5.99 5.99 0 0 0 4-2.9 6.06 6.06 0 0 0-.73-7.08Z"/>
+              <path d="M12 7.6 15.8 9.8v4.4L12 16.4l-3.8-2.2V9.8Z"/>
+              <line x1="12" y1="7.6" x2="12" y2="2"/>
+              <line x1="15.8" y1="9.8" x2="20.7" y2="7"/>
+              <line x1="15.8" y1="14.2" x2="20.7" y2="17"/>
+              <line x1="12" y1="16.4" x2="12" y2="22"/>
+              <line x1="8.2" y1="14.2" x2="3.3" y2="17"/>
+              <line x1="8.2" y1="9.8" x2="3.3" y2="7"/>
+            </svg>
+            <span class="tool-name">ChatGPT</span>
+          </div>
+          <div class="tool-card">
+            <svg class="tool-logo" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12 2C12 7.5 16.5 12 22 12C16.5 12 12 16.5 12 22C12 16.5 7.5 12 2 12C7.5 12 12 7.5 12 2Z"/>
+            </svg>
+            <span class="tool-name">Gemini</span>
+          </div>
+          <div class="tool-card">
+            <svg class="tool-logo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 19 12 4l7 15"/>
+              <path d="M7.8 14.5c2.6-1.4 5.8-1.4 8.4 0"/>
+              <circle cx="12" cy="10.2" r="1.2" fill="currentColor" stroke="none"/>
+            </svg>
+            <span class="tool-name">Antigravity</span>
+          </div>
+        </div>
+      </div>
+      <div class="tools-group" data-animate>
+        <h3 class="tools-group-name" data-i18n="tools_visual">Hình ảnh &amp; thiết kế</h3>
         <div class="tools-grid">
           <div class="tool-card">
             <svg class="tool-logo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -637,6 +751,21 @@
           </div>
           <div class="tool-card">
             <svg class="tool-logo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="13.5" cy="13.5" r="5.5"/>
+              <circle cx="13.5" cy="13.5" r="2" fill="currentColor" stroke="none"/>
+              <path d="M10.5 9 6 5.5"/>
+              <path d="M8.5 12.5H3.5"/>
+              <path d="M9.5 16.5 5.5 19.5"/>
+            </svg>
+            <span class="tool-name">Blender</span>
+          </div>
+        </div>
+      </div>
+      <div class="tools-group" data-animate>
+        <h3 class="tools-group-name" data-i18n="tools_video">Video &amp; âm thanh</h3>
+        <div class="tools-grid">
+          <div class="tool-card">
+            <svg class="tool-logo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M3 7.5 15 12 3 16.5"/>
               <path d="M21 7.5 9 12 21 16.5"/>
               <path d="M3 5.5h8l2 2"/>
@@ -652,16 +781,6 @@
               <circle cx="15.8" cy="14.2" r="2.6"/>
             </svg>
             <span class="tool-name">DaVinci Resolve</span>
-          </div>
-          <div class="tool-card">
-            <svg class="tool-logo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <circle cx="13.5" cy="13.5" r="5.5"/>
-              <circle cx="13.5" cy="13.5" r="2" fill="currentColor" stroke="none"/>
-              <path d="M10.5 9 6 5.5"/>
-              <path d="M8.5 12.5H3.5"/>
-              <path d="M9.5 16.5 5.5 19.5"/>
-            </svg>
-            <span class="tool-name">Blender</span>
           </div>
           <div class="tool-card">
             <svg class="tool-logo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -682,6 +801,18 @@
             </svg>
             <span class="tool-name">OBS</span>
           </div>
+        </div>
+      </div>
+      <div class="tools-group" data-animate>
+        <h3 class="tools-group-name" data-i18n="tools_publish">Đăng bài &amp; cộng tác</h3>
+        <div class="tools-grid">
+          <div class="tool-card">
+            <svg class="tool-logo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M14.5 3.5v11a4 4 0 1 1-3-3.87"/>
+              <path d="M14.5 3.5c1.1 2.5 3.1 4.1 5.5 4.5"/>
+            </svg>
+            <span class="tool-name">TikTok Studio</span>
+          </div>
           <div class="tool-card">
             <svg class="tool-logo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M13 4v10.2a3.2 3.2 0 1 1-2.4-3.1"/>
@@ -690,13 +821,6 @@
               <path d="M19.8 14.8a6.5 6.5 0 0 1-2.3 2.9"/>
             </svg>
             <span class="tool-name">TikTok LIVE Studio</span>
-          </div>
-          <div class="tool-card">
-            <svg class="tool-logo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M14.5 3.5v11a4 4 0 1 1-3-3.87"/>
-              <path d="M14.5 3.5c1.1 2.5 3.1 4.1 5.5 4.5"/>
-            </svg>
-            <span class="tool-name">TikTok Studio</span>
           </div>
           <div class="tool-card">
             <svg class="tool-logo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -740,50 +864,11 @@
             </svg>
             <span class="tool-name">Google Sheets</span>
           </div>
-          <div class="tool-card">
-            <svg class="tool-logo" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              <path d="M12 2C12 7.5 16.5 12 22 12C16.5 12 12 16.5 12 22C12 16.5 7.5 12 2 12C7.5 12 12 7.5 12 2Z"/>
-            </svg>
-            <span class="tool-name">Gemini</span>
-          </div>
-          <div class="tool-card">
-            <svg class="tool-logo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M22.28 9.82a5.98 5.98 0 0 0-.52-4.91 6.05 6.05 0 0 0-6.51-2.9A6.07 6.07 0 0 0 4.98 4.18a5.98 5.98 0 0 0-4 2.9 6.05 6.05 0 0 0 .74 7.1 5.98 5.98 0 0 0 .51 4.91 6.05 6.05 0 0 0 6.51 2.9 5.98 5.98 0 0 0 4.5 2.01 6.06 6.06 0 0 0 5.77-4.2 5.99 5.99 0 0 0 4-2.9 6.06 6.06 0 0 0-.73-7.08Z"/>
-              <path d="M12 7.6 15.8 9.8v4.4L12 16.4l-3.8-2.2V9.8Z"/>
-              <line x1="12" y1="7.6" x2="12" y2="2"/>
-              <line x1="15.8" y1="9.8" x2="20.7" y2="7"/>
-              <line x1="15.8" y1="14.2" x2="20.7" y2="17"/>
-              <line x1="12" y1="16.4" x2="12" y2="22"/>
-              <line x1="8.2" y1="14.2" x2="3.3" y2="17"/>
-              <line x1="8.2" y1="9.8" x2="3.3" y2="7"/>
-            </svg>
-            <span class="tool-name">ChatGPT</span>
-          </div>
-          <div class="tool-card">
-            <svg class="tool-logo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
-              <line x1="12" y1="2.5" x2="12" y2="8.2"/>
-              <line x1="12" y1="15.8" x2="12" y2="21.5"/>
-              <line x1="2.5" y1="12" x2="8.2" y2="12"/>
-              <line x1="15.8" y1="12" x2="21.5" y2="12"/>
-              <line x1="5.3" y1="5.3" x2="9.3" y2="9.3"/>
-              <line x1="14.7" y1="14.7" x2="18.7" y2="18.7"/>
-              <line x1="18.7" y1="5.3" x2="14.7" y2="9.3"/>
-              <line x1="9.3" y1="14.7" x2="5.3" y2="18.7"/>
-              <line x1="7.6" y1="3.6" x2="10.2" y2="8.7"/>
-              <line x1="13.8" y1="15.3" x2="16.4" y2="20.4"/>
-              <line x1="20.4" y1="7.6" x2="15.3" y2="10.2"/>
-              <line x1="8.7" y1="13.8" x2="3.6" y2="16.4"/>
-            </svg>
-            <span class="tool-name">Claude</span>
-          </div>
-          <div class="tool-card">
-            <svg class="tool-logo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M5 19 12 4l7 15"/>
-              <path d="M7.8 14.5c2.6-1.4 5.8-1.4 8.4 0"/>
-              <circle cx="12" cy="10.2" r="1.2" fill="currentColor" stroke="none"/>
-            </svg>
-            <span class="tool-name">Antigravity</span>
-          </div>
+        </div>
+      </div>
+      <div class="tools-group" data-animate>
+        <h3 class="tools-group-name" data-i18n="tools_web">Web &amp; tự động hoá</h3>
+        <div class="tools-grid">
           <div class="tool-card">
             <svg class="tool-logo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M21.2 4.3 2.8 11.4c-.9.3-.9 1.6.1 1.9l4.7 1.5 1.8 5.2c.2.7 1.1.9 1.6.3l2.6-2.9 4.8 3.5c.6.4 1.5.1 1.7-.7L22.5 5.4c.2-.9-.5-1.5-1.3-1.1Z"/>
@@ -854,16 +939,9 @@
     <!-- Contact Section -->
     <section class="contact" id="contact">
       <div class="contact-inner">
-        <span class="section-label" data-animate data-i18n="contact_label">Open to Marketing Roles</span>
-        <h2 class="contact-title" data-animate data-i18n="contact_title">
-          Let's Shape<br /><em>Your Brand Story</em>
-        </h2>
-        <p class="contact-desc" data-animate data-i18n="contact_desc">
-          I believe the most memorable marketing lives where artistic craft meets
-          real impact. I'm currently open to full-time and freelance Creative &amp;
-          Content Marketing roles — let's connect and explore how I can help
-          your brand stand out.
-        </p>
+        <span class="section-label" data-animate data-i18n="contact_label">Sẵn Sàng Đồng Hành</span>
+        <h2 class="contact-title" data-animate data-i18n="contact_title">Cùng làm nội dung<br />đáng xem</h2>
+        <p class="contact-desc" data-animate data-i18n="contact_desc">Tôi đang tìm công việc toàn thời gian hoặc cộng tác ở vị trí Creative / Content Marketing. Nếu đội của anh/chị cần người biết cầm máy, chăm chút từng nội dung và thành thạo các công cụ mới, kể cả AI, hãy viết cho tôi.</p>
         <a
           href="mailto:thaitranquang2004@gmail.com"
           class="contact-email"
@@ -902,12 +980,8 @@
     <footer class="footer">
       <div class="footer-inner">
         <span class="footer-logo">THAITHAI</span>
-        <p class="footer-copy" data-i18n="footer_copy">
-          &copy; 2024 THAITHAI — Creative Marketing Portfolio. All rights reserved.
-        </p>
-        <p class="footer-quote" data-i18n="footer_quote">
-          "Art sparks the feeling; marketing turns that feeling into lasting brand resonance."
-        </p>
+        <p class="footer-copy" data-i18n="footer_copy">&copy; 2024 THAITHAI. Bản quyền được bảo lưu.</p>
+        <p class="footer-quote" data-i18n="footer_quote">Công cụ giúp tôi đi nhanh. Con mắt giúp tôi đi đúng.</p>
       </div>
     </footer>
 

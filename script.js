@@ -57,10 +57,28 @@ function openLightbox(item) {
     document.body.style.overflow = 'hidden';
 }
 
+const reducedMotion = document.documentElement.classList.contains('reduce-motion');
+
 function showLightboxItem() {
     const item = lightboxItems[lightboxIndex];
     const img = item.querySelector('img');
     if (!img) return;
+    const wasOpen = lightbox.classList.contains('active');
+
+    if (wasOpen) {
+        // Leave the previous photo in place and fade it out over the new one
+        const ghost = lightboxImg.cloneNode();
+        ghost.removeAttribute('id');
+        ghost.className = 'lightbox-ghost';
+        ghost.alt = '';
+        lightboxImg.after(ghost);
+        ghost.animate({ opacity: [1, 0] }, { duration: 350, easing: 'ease' }).onfinish = () => ghost.remove();
+    }
+    const startScale = wasOpen || reducedMotion ? 'none' : 'scale(0.94)';
+    lightboxImg.animate(
+        { opacity: [0, 1], transform: [startScale, 'none'] },
+        { duration: wasOpen ? 350 : 500, easing: 'cubic-bezier(0.2, 0.7, 0.2, 1)' }
+    );
     lightboxImg.style.display = 'block';
     lightboxImg.src = img.src;
     lightboxImg.alt = img.alt;
@@ -105,7 +123,7 @@ const mobileMenu = document.getElementById('mobileMenu');
 
 window.addEventListener('scroll', () => {
     nav.classList.toggle('scrolled', window.scrollY > 60);
-});
+}, { passive: true });
 
 navToggle.addEventListener('click', () => {
     navToggle.classList.toggle('active');
@@ -312,27 +330,76 @@ document.querySelectorAll('video').forEach(video => {
 });
 
 // ========== HERO SLIDESHOW ==========
-const slides = document.querySelectorAll('.hero-slide');
-const counter = document.getElementById('slideCounter');
+// The progress bar's CSS animation is the clock: when it ends, the next photo shows.
+// Pausing the animation therefore pauses the slideshow, with nothing to keep in sync.
+const hero = document.getElementById('hero');
+const slides = [...document.querySelectorAll('.hero-slide')];
+const heroBars = [...document.querySelectorAll('.hero-bar')];
+const heroPause = document.getElementById('heroPause');
+const heroPauseReasons = new Set();
 let currentSlide = 0;
+let slideRequest = 0;
 
-function nextSlide() {
-    slides[currentSlide].classList.remove('active');
-    currentSlide = (currentSlide + 1) % slides.length;
-    slides[currentSlide].classList.add('active');
-    counter.textContent = String(currentSlide + 1).padStart(2, '0');
+function setHeroPaused(reason, paused) {
+    heroPauseReasons[paused ? 'add' : 'delete'](reason);
+    hero.classList.toggle('is-paused', heroPauseReasons.size > 0);
 }
 
-setInterval(nextSlide, 5000);
+// Swap in the real sources, then wait until the photo can be painted
+function loadSlide(index) {
+    const slide = slides[index];
+    const source = slide.querySelector('source');
+    const img = slide.querySelector('img');
+    if (img.dataset.src) {
+        source.srcset = source.dataset.srcset;
+        img.src = img.dataset.src;
+        delete img.dataset.src;
+    }
+    return img.decode().catch(() => {});
+}
 
-// ========== HERO ANIMATIONS ==========
-window.addEventListener('load', () => {
-    document.querySelectorAll('.hero-content [data-animate]').forEach(el => {
+async function showSlide(index) {
+    const request = ++slideRequest;
+    await loadSlide(index);
+    if (request !== slideRequest) return; // a newer choice won
+    slides[currentSlide].classList.remove('active');
+    heroBars[currentSlide].classList.remove('active');
+    currentSlide = index;
+    slides[index].classList.add('active');
+    heroBars[index].classList.add('active');
+    heroBars.forEach((bar, i) => bar.toggleAttribute('aria-current', i === index));
+    loadSlide((index + 1) % slides.length);
+}
+
+heroBars.forEach((bar, i) => {
+    bar.addEventListener('click', () => {
+        if (i !== currentSlide) showSlide(i);
+    });
+    bar.firstElementChild.addEventListener('animationend', () => showSlide((i + 1) % slides.length));
+});
+
+heroPause.addEventListener('click', () => {
+    const paused = !heroPauseReasons.has('user');
+    setHeroPaused('user', paused);
+    heroPause.dataset.i18nLabel = paused ? 'hero_play' : 'hero_pause';
+    heroPause.classList.toggle('is-stopped', paused);
+    applyLabels(document.documentElement.lang);
+});
+
+document.addEventListener('visibilitychange', () => setHeroPaused('hidden', document.hidden));
+new IntersectionObserver(([entry]) => setHeroPaused('offscreen', !entry.isIntersecting), { threshold: 0.2 }).observe(hero);
+
+// ========== HERO OPENING ==========
+if (window.heroIntroOpen) loadSlide(0).then(window.heroIntroOpen);
+
+window.heroIntro.then(() => {
+    document.querySelectorAll('.hero-content [data-animate], .hero-line').forEach(el => {
         el.classList.add('visible');
     });
-    document.querySelectorAll('.hero-line').forEach(el => {
-        el.classList.add('visible');
-    });
+    hero.classList.add('is-running');
+    heroBars[0].classList.add('active');
+    heroBars[0].toggleAttribute('aria-current', true);
+    loadSlide(1);
 });
 
 // ========== SCROLL ANIMATIONS ==========
@@ -467,41 +534,30 @@ document.querySelectorAll('a[href^="#"]').forEach(anchor => {
     });
 });
 
-// ========== PARALLAX ON QUOTE SECTION ==========
-window.addEventListener('scroll', () => {
-    const quoteBg = document.querySelector('.quote-bg');
-    if (quoteBg) {
-        const rect = quoteBg.parentElement.getBoundingClientRect();
-        const speed = 0.3;
-        quoteBg.style.transform = `translateY(${rect.top * speed}px)`;
-    }
-});
-
 // ========== MULTI-LANGUAGE SYSTEM (VI / EN) ==========
 const translations = {
     vi: {
-        page_title: "THAITHAI | Creative Marketing Portfolio",
-        nav_portfolio: "Portfolio",
+        page_title: "THAITHAI | Sáng tạo nội dung & Nhiếp ảnh",
+        nav_portfolio: "Tác phẩm",
         nav_contact: "Liên hệ",
-        hero_tagline: "Creative Marketing & Visual Storytelling",
-        hero_title_1: "Nơi câu chuyện thương hiệu",
-        hero_title_2: "được <em>chạm khắc</em> bằng cảm xúc",
-        hero_title_3: "và <em>tư duy</em> thị trường",
-        hero_cta: "Khám phá hồ sơ",
-        hero_scroll: "Cuộn xuống",
-        strip_portrait: "Chiến Lược Nội Dung",
-        strip_couple: "Kể Chuyện Thị Giác",
-        strip_cultural: "Truyền Thông Thương Hiệu",
-        strip_lifestyle: "Sản Xuất Đa Kênh",
-        strip_cinematic: "Trải Nghiệm Số",
-        portfolio_label: "Hồ Sơ Dự Án",
-        portfolio_title: "Portfolio",
-        cat_images_title: "Hình ảnh thương hiệu & Nghệ thuật",
-        cat_images_desc: "Ngôn ngữ ánh sáng và khung hình kể câu chuyện cảm xúc cho thương hiệu",
-        cat_images_count: "53 tác phẩm",
+        hero_tagline: "Sáng tạo nội dung &amp; Nhiếp ảnh",
+        hero_title_1: "Kể chuyện thương hiệu",
+        hero_title_2: "bằng hình ảnh chỉn chu",
+        hero_title_3: "và cảm xúc thật",
+        hero_cta: "Xem tác phẩm",
+        hero_pause: "Dừng chuyển ảnh",
+        hero_play: "Tiếp tục chuyển ảnh",
+        hero_slide: "Xem ảnh",
+        strip_portrait: "Ý tưởng &amp; Kịch bản",
+        strip_couple: "Video ngắn",
+        strip_cultural: "Nhiếp ảnh",
+        strip_lifestyle: "Thiết kế",
+        strip_cinematic: "Landing Page",
+        portfolio_title: "Tác phẩm",
+        cat_images_count: "69 ảnh",
         cat_graphics_title: "Thiết kế ấn phẩm truyền thông",
         cat_graphics_desc: "Key visual, poster và ấn phẩm sáng tạo định hình nhận diện thị giác",
-        cat_graphics_count: "8 tác phẩm",
+        cat_graphics_count: "7 tác phẩm",
         cat_reels_title: "Reels / TikTok / YouTube Shorts",
         cat_reels_desc: "Video ngắn giàu nhịp điệu, tối ưu giữ chân và lan tỏa trên mạng xã hội",
         cat_reels_count: "15 tác phẩm",
@@ -529,37 +585,42 @@ const translations = {
         web_haidang_title: "Tốt nghiệp của Hải Đăng",
         web_haidang_desc: "Landing page & thiệp mời tốt nghiệp ĐH Tôn Đức Thắng",
         web_open: "Mở trang",
-        tools_label: "Bộ Công Cụ Sáng Tạo & Marketing",
-        tools_title: "Công Cụ Tạo Nên Tác Phẩm",
+        tools_title: "Bộ công cụ",
         contact_label: "Sẵn Sàng Đồng Hành",
-        contact_title: "Cùng Kiến Tạo<br /><em>Dấu Ấn Thương Hiệu</em>",
-        contact_desc: "Tôi tin Marketing hay nhất là điểm giao thoa giữa cảm xúc nghệ thuật và hiệu quả thực tế. Hiện tôi đang tìm kiếm cơ hội làm việc toàn thời gian hoặc cộng tác ở vị trí Creative / Content Marketing — rất mong được kết nối và đồng hành cùng đội ngũ của anh/chị.",
-        footer_copy: "&copy; 2024 THAITHAI — Creative Marketing Portfolio. Bản quyền được bảo lưu.",
-        footer_quote: "\"Nghệ thuật tạo nên rung cảm; Marketing biến rung cảm thành dấu ấn bền lâu.\""
+        contact_title: "Cùng làm nội dung<br />đáng xem",
+        contact_desc: "Tôi đang tìm công việc toàn thời gian hoặc cộng tác ở vị trí Creative / Content Marketing. Nếu đội của anh/chị cần người biết cầm máy, chăm chút từng nội dung và thành thạo các công cụ mới, kể cả AI, hãy viết cho tôi.",
+        footer_copy: "&copy; 2024 THAITHAI. Bản quyền được bảo lưu.",
+        footer_quote: "Công cụ giúp tôi đi nhanh. Con mắt giúp tôi đi đúng.",
+        photos_title: "Ảnh tôi chụp",
+        photos_desc: "Ánh sáng thật, người thật, khoảnh khắc thật",
+        tools_ai: "Trợ lý AI",
+        tools_visual: "Hình ảnh &amp; thiết kế",
+        tools_video: "Video &amp; âm thanh",
+        tools_publish: "Đăng bài &amp; cộng tác",
+        tools_web: "Web &amp; tự động hoá"
     },
     en: {
-        page_title: "THAITHAI | Creative Marketing Portfolio",
-        nav_portfolio: "Portfolio",
+        page_title: "THAITHAI | Content Creation & Photography",
+        nav_portfolio: "Work",
         nav_contact: "Contact",
-        hero_tagline: "Creative Marketing & Visual Storytelling",
-        hero_title_1: "Where brand stories",
-        hero_title_2: "are <em>sculpted</em> with feeling",
-        hero_title_3: "and built to <em>resonate</em>",
-        hero_cta: "Explore Portfolio",
-        hero_scroll: "Scroll",
-        strip_portrait: "Content Strategy",
-        strip_couple: "Visual Storytelling",
-        strip_cultural: "Brand Communication",
-        strip_lifestyle: "Multi-Channel Production",
-        strip_cinematic: "Digital Experience",
-        portfolio_label: "Selected Campaigns & Works",
-        portfolio_title: "Portfolio",
-        cat_images_title: "Brand & Editorial Photography",
-        cat_images_desc: "Light, mood, and visual frames crafted to give brands an unmistakable voice",
-        cat_images_count: "53 works",
+        hero_tagline: "Content Creation &amp; Photography",
+        hero_title_1: "Brand stories told",
+        hero_title_2: "through considered images",
+        hero_title_3: "and real feeling",
+        hero_cta: "See the work",
+        hero_pause: "Pause slideshow",
+        hero_play: "Resume slideshow",
+        hero_slide: "Show photo",
+        strip_portrait: "Ideas &amp; Scripts",
+        strip_couple: "Short Video",
+        strip_cultural: "Photography",
+        strip_lifestyle: "Design",
+        strip_cinematic: "Landing Pages",
+        portfolio_title: "Selected work",
+        cat_images_count: "69 photos",
         cat_graphics_title: "Brand & Campaign Design",
         cat_graphics_desc: "Key visuals, posters, and graphic assets designed to stop the scroll",
-        cat_graphics_count: "8 works",
+        cat_graphics_count: "7 works",
         cat_reels_title: "Reels / TikTok / YouTube Shorts",
         cat_reels_desc: "Rhythm-driven vertical videos crafted for attention, retention, and reach",
         cat_reels_count: "15 works",
@@ -587,15 +648,29 @@ const translations = {
         web_ngan_title: "Ngan's Graduation",
         web_ngan_desc: "Graduation landing page for my friend",
         web_open: "Open site",
-        tools_label: "Creative & Marketing Stack",
-        tools_title: "Tools Behind the Craft",
+        tools_title: "Toolkit",
         contact_label: "Open to Marketing Roles",
-        contact_title: "Let's Shape<br /><em>Your Brand Story</em>",
-        contact_desc: "I believe the most memorable marketing lives where artistic craft meets real impact. I'm currently open to full-time and freelance Creative & Content Marketing roles — let's connect and explore how I can help your brand stand out.",
-        footer_copy: "&copy; 2024 THAITHAI — Creative Marketing Portfolio. All rights reserved.",
-        footer_quote: "\"Art sparks the feeling; marketing turns that feeling into lasting brand resonance.\""
+        contact_title: "Let's make content<br />worth watching",
+        contact_desc: "I'm open to full-time and freelance Creative / Content Marketing roles. If your team needs someone who can pick up a camera, cares about every piece and is fluent in new tools, AI included, write to me.",
+        footer_copy: "&copy; 2024 THAITHAI. All rights reserved.",
+        footer_quote: "Tools help me move fast. My eye keeps me on course.",
+        photos_title: "Photographs I took",
+        photos_desc: "Real light, real people, real moments",
+        tools_ai: "AI assistants",
+        tools_visual: "Image &amp; design",
+        tools_video: "Video &amp; audio",
+        tools_publish: "Publishing &amp; teamwork",
+        tools_web: "Web &amp; automation"
     }
 };
+
+// Accessible names that need translating: data-i18n-label="key", plus an optional number
+function applyLabels(lang) {
+    document.querySelectorAll('[data-i18n-label]').forEach(el => {
+        const text = translations[lang][el.dataset.i18nLabel];
+        el.setAttribute('aria-label', el.dataset.labelN ? `${text} ${el.dataset.labelN}` : text);
+    });
+}
 
 function setLanguage(lang) {
     if (!translations[lang]) return;
@@ -613,6 +688,8 @@ function setLanguage(lang) {
             el.innerHTML = translations[lang][key];
         }
     });
+
+    applyLabels(lang);
 
     // Update active class on all language buttons
     document.querySelectorAll('.lang-btn').forEach(btn => {
